@@ -3,6 +3,11 @@
 Versionamento `X.XX.YY` (patch incrementa o `YY`; minor incrementa o `XX` e carrega o `YY`; só major zera).
 A versão fica em `VERSION`.
 
+## 1.2.2 — 07/12/2026
+- Guia PT/EN/ES: tirados os textos que diziam "tudo pelo Codex" (título, resumo, passos, diagramas, tabela,
+  o que precisa, prompt, números, custo); agora "Claude ou Codex", imagem sempre pelo Codex. Os 6 banners
+  refeitos pelo Codex: 7 sistemas, "Claude ou Codex" e o endereço novo. Prompt de instalação idem.
+
 ## 1.2.1 — 07/12/2026
 - **Repo renomeado para `inemaccbot-vps-docker`** (Nei). Guia novo: https://inematds.github.io/inemaccbot-vps-docker/guia/
   (o endereço antigo do GitHub Pages não redireciona).
