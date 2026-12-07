@@ -21,8 +21,8 @@ pasta="$(cd "$(dirname "$0")" && pwd -P)"
 projetos="$(dirname "$pasta")"
 bot="$projetos/inemaccbot"
 
-# O pacote (inemaccbot-vps) mora ao lado do bot: <projetos>/inemaccbot-vps e <projetos>/inemaccbot.
-[[ "$(basename "$pasta")" == inemaccbot-vps ]] || erro 'Clone este pacote como <projetos>/inemaccbot-vps.'
+# O pacote (inemaccbot-vps-docker) mora ao lado do bot: <projetos>/inemaccbot-vps-docker e <projetos>/inemaccbot.
+[[ "$(basename "$pasta")" == inemaccbot-vps-docker ]] || erro 'Clone este pacote como <projetos>/inemaccbot-vps-docker.'
 if [[ ! -e "$bot" ]]; then
     git clone --depth 1 --filter=blob:none https://github.com/inematds/inemaccbot.git "$bot"
 fi
@@ -87,6 +87,17 @@ for arquivo in baixar_v1.py transcrever_v1.py; do
 done
 python3 "$pasta/catalogos-vps.py"
 
+# Home fixo no código dos motores (ex.: /home/<alguém>/projetos escrito num script): a caixa
+# precisa usar esse mesmo home por dentro (INEMA_HOME_CAIXA), senão o motor procura arquivo que não existe.
+home_fixo() {
+    local r
+    for r in inemaccbot promoavatar explicavideos refazvideo rtex r7ex eventosextremospub finviral \
+             futviral contaviral saudeviral advviral yt-pub-x3 inemavox; do
+        [[ -d "$1/$r/.git" ]] && git -C "$1/$r" grep -ohE '/home/[A-Za-z0-9_.-]+/projetos' -- \
+            ':!*.md' ':!*.html' ':!*.json' ':!*.jsonl' ':!*.txt' 2>/dev/null || true
+    done | sed 's|/projetos$||' | sort | uniq -c | sort -rn | awk 'NR==1{print $2}'
+}
+
 if [[ "$modo" == nova ]]; then
     home_caixa="$projetos/.inema-home"
     umask 077
@@ -97,8 +108,9 @@ if [[ "$modo" == nova ]]; then
     fi
     {
         cat "$pasta/env.exemplo"
-        printf "\nINEMA_INSTANCIA=%s\nINEMA_HOME_HOST='%s'\nINEMA_UID=%s\nINEMA_GID=%s\n" \
-            "$nome" "$home_caixa" "$(id -u)" "$(id -g)"
+        fixo="$(home_fixo "$projetos")"
+        printf "\nINEMA_INSTANCIA=%s\nINEMA_HOME_HOST='%s'\nINEMA_HOME_CAIXA=%s\nINEMA_UID=%s\nINEMA_GID=%s\n" \
+            "$nome" "$home_caixa" "${fixo:-/home/inema}" "$(id -u)" "$(id -g)"
         printf 'INEMA_PORTA_VIDEOS=%s\nINEMA_PORTA_X3=%s\n' "$videos" "$painel"
     } > "$pasta/.env"
     sed 's|^PUBLICO_URLS=.*|PUBLICO_URLS=|' "$pasta/env.bot.exemplo" > "$bot/.env"

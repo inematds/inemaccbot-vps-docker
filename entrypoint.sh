@@ -20,10 +20,10 @@ Xvfb :99 -screen 0 1920x1080x24 -nolisten tcp >/tmp/xvfb.log 2>&1 &
 #    Codex só as etapas de imagem (e o MCP do Metricool) falham — avisa e segue.
 if ! codex login status >/dev/null 2>&1; then
   if [ "$MOTOR" = codex ]; then
-    echo "[inema-motores] Codex SEM login em $HOME/.codex. No host: sudo -u nmaldaner codex login --device-auth" >&2
+    echo "[inema-motores] Codex SEM login em $HOME/.codex. No host: sudo -u <dono dos repos> codex login --device-auth" >&2
     exit 3
   fi
-  echo "[inema-motores] AVISO: Codex sem login — imagens (image_gen) vão falhar. No host: sudo -u nmaldaner codex login --device-auth" >&2
+  echo "[inema-motores] AVISO: Codex sem login — imagens (image_gen) vão falhar. No host: sudo -u <dono dos repos> codex login --device-auth" >&2
 fi
 if [ "$MOTOR" = claude ] && [ -z "${CLAUDE_CODE_OAUTH_TOKEN:-}" ] && [ ! -s "$HOME/.claude/.credentials.json" ]; then
   echo "[inema-motores] Claude SEM login. Gere o token da assinatura (nunca chave de API):" >&2

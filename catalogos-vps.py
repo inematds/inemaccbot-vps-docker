@@ -6,7 +6,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 pasta = Path(__file__).resolve().parent
-bot = pasta.parent / "inemaccbot"   # o pacote mora em <projetos>/inemaccbot-vps
+bot = pasta.parent / "inemaccbot"   # o pacote mora em <projetos>/inemaccbot-vps-docker
 repos = set(sys.argv[1:]) or {p.name for p in pasta.parent.iterdir() if p.is_dir()}
 
 for nome in ("fluxos", "skills"):

@@ -1,7 +1,8 @@
 # inema-motores — inemaccbot + motores de vídeo num container só, pelo Claude ou pelo Codex (CAIXA_MOTOR).
 #
 # O código NÃO entra na imagem. Os repos do host são montados em
-# /home/nmaldaner/projetos, o caminho esperado pelos motores. A imagem só
+# $HOME_CAIXA/projetos (padrão /home/inema/projetos). Se os seus motores trazem um
+# caminho de home fixo no código, suba a caixa com INEMA_HOME_CAIXA=<esse home>. A imagem só
 # traz as ferramentas: Node 22, Python, ffmpeg, Xvfb, Chromium do Playwright,
 # Codex CLI, o Claude Code e o supercronic (os timers). O `claude` do PATH é o
 # claude-caixa.sh: Claude Code real com CAIXA_MOTOR=claude, aviso que falha com codex.
@@ -10,6 +11,8 @@
 FROM node:22-trixie
 
 ARG UID=1001
+# Home do usuário da caixa (o usuário se chama inema). Vem de INEMA_HOME_CAIXA no .env.
+ARG HOME_CAIXA=/home/inema
 ARG GID=1001
 ARG CODEX_VERSAO=0.172.0
 ARG CLAUDE_VERSAO=2.1.337
@@ -67,14 +70,15 @@ RUN arch=$(dpkg --print-architecture) \
 # A imagem oficial do Node já reserva o UID 1000 para o usuário node.
 RUN test "$UID" -gt 0 && test "$GID" -gt 0 \
     && if [ "$(id -u node)" = "$UID" ]; then userdel node; fi \
-    && if ! getent group "$GID" >/dev/null; then groupadd -g "$GID" nmaldaner; fi \
-    && useradd -m -u "$UID" -g "$GID" -s /bin/bash nmaldaner
+    && if ! getent group "$GID" >/dev/null; then groupadd -g "$GID" inema; fi \
+    && mkdir -p "$(dirname "$HOME_CAIXA")" \
+    && useradd -m -d "$HOME_CAIXA" -u "$UID" -g "$GID" -s /bin/bash inema
 
 # Dependências de sistema do Chromium (como root) e o navegador (como o usuário,
 # em ~/.cache/ms-playwright, que é onde o heygen-perfil.mjs procura).
 RUN npx -y playwright@${PLAYWRIGHT_VERSAO} install-deps chromium \
     && npx -y playwright@1.64.0 install-deps chromium && rm -rf /var/lib/apt/lists/*
-USER nmaldaner
+USER inema
 RUN npx -y playwright@${PLAYWRIGHT_VERSAO} install chromium \
     && npx -y playwright@1.64.0 install chromium \
     # ~/.config TEM de nascer do usuário: os volumes montam ~/.config/inema e
@@ -102,9 +106,9 @@ RUN chmod +x /usr/local/bin/claude /usr/local/bin/claude-desativado /usr/local/b
 ARG KOKORO_PREINSTALADO=0
 RUN if [ "$KOKORO_PREINSTALADO" = 1 ]; then KOKORO_DIR=/opt/kokoro inema-kokoro; fi
 
-USER nmaldaner
-ENV HOME=/home/nmaldaner \
-    PATH=/home/nmaldaner/.local/bin:/home/nmaldaner/.npm-global/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
+USER inema
+ENV HOME=${HOME_CAIXA} \
+    PATH=${HOME_CAIXA}/.local/bin:${HOME_CAIXA}/.npm-global/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
     DISPLAY=:99
-WORKDIR /home/nmaldaner/projetos/inemaccbot
+WORKDIR ${HOME_CAIXA}/projetos/inemaccbot
 ENTRYPOINT ["/usr/local/bin/inema-entrypoint"]

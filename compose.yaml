@@ -15,6 +15,7 @@ services:
       args:
         UID: "${INEMA_UID:-1001}"
         GID: "${INEMA_GID:-1001}"
+        HOME_CAIXA: "${INEMA_HOME_CAIXA:-/home/inema}"
         KOKORO_PREINSTALADO: "${KOKORO_PREINSTALADO:-0}"
     image: ${INEMA_INSTANCIA:-inema-motores}:latest
     container_name: ${INEMA_INSTANCIA:-inema-motores}
@@ -44,14 +45,14 @@ services:
       TZ: America/Sao_Paulo
       # Um Chrome só para o perfil do HeyGen (bot usa Playwright 1.57, rtex 1.64): Chrome velho
       # abrindo perfil que o novo já abriu cai com SIGTRAP (ver scripts/heygen-perfil.mjs).
-      HEYGEN_CHROME: /home/nmaldaner/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome
+      HEYGEN_CHROME: ${INEMA_HOME_CAIXA:-/home/inema}/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome
       # O wrapper escolhe entre o Estúdio, a API pré-paga e a assinatura OAuth.
       # Avatar e voz: HEYGEN_AVATAR_ID / HEYGEN_VOICE_ID no .env desta pasta.
       # Padrão = créditos da assinatura pela CLI OAuth (Nei, 07/12/2026); api/estudio/imagem seguem como opção.
       HEYGEN_VIA: ${HEYGEN_VIA:-creditos}
       # Fluxos com fase de avatar opcional (promoavatar): sem "| api/estudio/navega", entra a de créditos.
       AVATAR_ROTA_PADRAO: ${AVATAR_ROTA_PADRAO:-creditos}
-      HEYGEN_CONFIG_DIR: /home/nmaldaner/.heygen
+      HEYGEN_CONFIG_DIR: ${INEMA_HOME_CAIXA:-/home/inema}/.heygen
       HEYGEN_ENGINE: ${HEYGEN_ENGINE:-avatar_iii}
       HEYGEN_AVATAR_ID: ${HEYGEN_AVATAR_ID:-}
       HEYGEN_VOICE_ID: ${HEYGEN_VOICE_ID:-}
@@ -75,56 +76,56 @@ services:
       X3_PUBLICAR: ${X3_PUBLICAR:-0}
     volumes:
       # O container mantém o caminho esperado pelos motores. O host pode usar outra pasta.
-      - "${INEMA_PROJETOS_HOST:-..}:/home/nmaldaner/projetos"
+      - "${INEMA_PROJETOS_HOST:-..}:${INEMA_HOME_CAIXA:-/home/inema}/projetos"
       # Catálogo do bot só com os repos que existem aqui (gerado pelo sincronizar.sh).
       - type: bind
         source: ./fluxos.vps.json
-        target: /home/nmaldaner/projetos/inemaccbot/config/fluxos.json
+        target: ${INEMA_HOME_CAIXA:-/home/inema}/projetos/inemaccbot/config/fluxos.json
         read_only: true
         bind:
           create_host_path: false
       - type: bind
         source: ./skills.vps.json
-        target: /home/nmaldaner/projetos/inemaccbot/config/skills.json
+        target: ${INEMA_HOME_CAIXA:-/home/inema}/projetos/inemaccbot/config/skills.json
         read_only: true
         bind:
           create_host_path: false
       # Login do Codex (conta inematds). Leitura e escrita: o token se renova sozinho.
-      - "${INEMA_HOME_HOST:-/home/nmaldaner}/.codex:/home/nmaldaner/.codex"
+      - "${INEMA_HOME_HOST:?defina INEMA_HOME_HOST no .env (home do dono dos repos no host)}/.codex:${INEMA_HOME_CAIXA:-/home/inema}/.codex"
       # Chaves e modelos (somente leitura). O wifi/.env do host é link para cá.
-      - "${INEMA_HOME_HOST:-/home/nmaldaner}/.config/inema:/home/nmaldaner/.config/inema:ro"
-      - "${INEMA_HOME_HOST:-/home/nmaldaner}/.config/yt-pubx:/home/nmaldaner/.config/yt-pubx:ro"
+      - "${INEMA_HOME_HOST:?defina INEMA_HOME_HOST no .env (home do dono dos repos no host)}/.config/inema:${INEMA_HOME_CAIXA:-/home/inema}/.config/inema:ro"
+      - "${INEMA_HOME_HOST:?defina INEMA_HOME_HOST no .env (home do dono dos repos no host)}/.config/yt-pubx:${INEMA_HOME_CAIXA:-/home/inema}/.config/yt-pubx:ro"
       # Logins do YouTube por canal do x3 (o painel grava ao autenticar): leitura e escrita.
-      - "${INEMA_HOME_HOST:-/home/nmaldaner}/.config/yt-pub-x3:/home/nmaldaner/.config/yt-pub-x3"
+      - "${INEMA_HOME_HOST:?defina INEMA_HOME_HOST no .env (home do dono dos repos no host)}/.config/yt-pub-x3:${INEMA_HOME_CAIXA:-/home/inema}/.config/yt-pub-x3"
       # Motor compartilhado do reel (promoavatar/montar-reel.py usa ~/.claude/skills/reel-edita-inema; cópia da spark).
-      - "${INEMA_HOME_HOST:-/home/nmaldaner}/.claude/skills:/home/nmaldaner/.claude/skills:ro"
+      - "${INEMA_HOME_HOST:?defina INEMA_HOME_HOST no .env (home do dono dos repos no host)}/.claude/skills:${INEMA_HOME_CAIXA:-/home/inema}/.claude/skills:ro"
       # Perfil do Chromium do estúdio HeyGen (login do Nei).
-      - "${INEMA_HOME_HOST:-/home/nmaldaner}/.cache/inemaccbot:/home/nmaldaner/.cache/inemaccbot"
-      - heygen_oauth:/home/nmaldaner/.heygen
+      - "${INEMA_HOME_HOST:?defina INEMA_HOME_HOST no .env (home do dono dos repos no host)}/.cache/inemaccbot:${INEMA_HOME_CAIXA:-/home/inema}/.cache/inemaccbot"
+      - heygen_oauth:${INEMA_HOME_CAIXA:-/home/inema}/.heygen
       # Avatar pela API: o mesmo arquivo por cima dos dois estúdios (os repos não mudam).
-      - ./heygen-api.mjs:/home/nmaldaner/projetos/explicavideos/engine/heygen-studio.mjs:ro
-      - ./heygen-api.mjs:/home/nmaldaner/projetos/rtex/heygen/heygen-studio.mjs:ro
-      - "${INEMA_PROJETOS_HOST:-..}/explicavideos/engine/heygen-studio.mjs:/home/nmaldaner/projetos/explicavideos/engine/heygen-studio.original-vps.mjs:ro"
-      - "${INEMA_PROJETOS_HOST:-..}/rtex/heygen/heygen-studio.mjs:/home/nmaldaner/projetos/rtex/heygen/heygen-studio.original-vps.mjs:ro"
-      - ./heygen-creditos.mjs:/home/nmaldaner/projetos/explicavideos/engine/heygen-creditos.mjs:ro
-      - ./heygen-creditos.mjs:/home/nmaldaner/projetos/rtex/heygen/heygen-creditos.mjs:ro
+      - ./heygen-api.mjs:${INEMA_HOME_CAIXA:-/home/inema}/projetos/explicavideos/engine/heygen-studio.mjs:ro
+      - ./heygen-api.mjs:${INEMA_HOME_CAIXA:-/home/inema}/projetos/rtex/heygen/heygen-studio.mjs:ro
+      - "${INEMA_PROJETOS_HOST:-..}/explicavideos/engine/heygen-studio.mjs:${INEMA_HOME_CAIXA:-/home/inema}/projetos/explicavideos/engine/heygen-studio.original-vps.mjs:ro"
+      - "${INEMA_PROJETOS_HOST:-..}/rtex/heygen/heygen-studio.mjs:${INEMA_HOME_CAIXA:-/home/inema}/projetos/rtex/heygen/heygen-studio.original-vps.mjs:ro"
+      - ./heygen-creditos.mjs:${INEMA_HOME_CAIXA:-/home/inema}/projetos/explicavideos/engine/heygen-creditos.mjs:ro
+      - ./heygen-creditos.mjs:${INEMA_HOME_CAIXA:-/home/inema}/projetos/rtex/heygen/heygen-creditos.mjs:ro
       # Imagens pelo Codex image_gen (Nei, 07/12/2026), no lugar do inemaimg local que a VPS não tem.
-      - ./gen-imagem-codex.py:/home/nmaldaner/projetos/promoavatar/scripts/gen-imagem.py:ro
-      - ./gen-imagem-codex.py:/home/nmaldaner/.claude/skills/reel-edita-inema/scripts/gen-imagem.py:ro
+      - ./gen-imagem-codex.py:${INEMA_HOME_CAIXA:-/home/inema}/projetos/promoavatar/scripts/gen-imagem.py:ro
+      - ./gen-imagem-codex.py:${INEMA_HOME_CAIXA:-/home/inema}/.claude/skills/reel-edita-inema/scripts/gen-imagem.py:ro
       # inemavox sem inemavox (28 GB, GPU): os dois comandos que o refazvideo chama, com a mesma linha de comando.
       # Baixar = yt-dlp; transcrever = Whisper residente 7871. Nei, 07/12/2026: "mesmo recurso dos outros motores".
-      - ./baixar-vps.py:/home/nmaldaner/projetos/inemavox/baixar_v1.py:ro
-      - ./transcrever-vps.py:/home/nmaldaner/projetos/inemavox/transcrever_v1.py:ro
+      - ./baixar-vps.py:${INEMA_HOME_CAIXA:-/home/inema}/projetos/inemavox/baixar_v1.py:ro
+      - ./transcrever-vps.py:${INEMA_HOME_CAIXA:-/home/inema}/projetos/inemavox/transcrever_v1.py:ro
       # r7ex: mesmo esquema do rtex (o r7ex.py procura heygen/heygen-studio.mjs e heygen-estudio-baixar.mjs).
-      - ./heygen-api.mjs:/home/nmaldaner/projetos/r7ex/heygen/heygen-studio.mjs:ro
-      - "${INEMA_PROJETOS_HOST:-..}/r7ex/heygen/heygen-studio.mjs:/home/nmaldaner/projetos/r7ex/heygen/heygen-studio.original-vps.mjs:ro"
-      - ./heygen-creditos.mjs:/home/nmaldaner/projetos/r7ex/heygen/heygen-creditos.mjs:ro
-      - ./heygen-baixar-vps.mjs:/home/nmaldaner/projetos/r7ex/heygen/heygen-estudio-baixar.mjs:ro
+      - ./heygen-api.mjs:${INEMA_HOME_CAIXA:-/home/inema}/projetos/r7ex/heygen/heygen-studio.mjs:ro
+      - "${INEMA_PROJETOS_HOST:-..}/r7ex/heygen/heygen-studio.mjs:${INEMA_HOME_CAIXA:-/home/inema}/projetos/r7ex/heygen/heygen-studio.original-vps.mjs:ro"
+      - ./heygen-creditos.mjs:${INEMA_HOME_CAIXA:-/home/inema}/projetos/r7ex/heygen/heygen-creditos.mjs:ro
+      - ./heygen-baixar-vps.mjs:${INEMA_HOME_CAIXA:-/home/inema}/projetos/r7ex/heygen/heygen-estudio-baixar.mjs:ro
       # Download local, por OAuth ou por consulta da API conforme a rota.
-      - ./heygen-baixar-vps.mjs:/home/nmaldaner/projetos/explicavideos/engine/heygen-estudio-baixar.mjs:ro
-      - ./heygen-baixar-vps.mjs:/home/nmaldaner/projetos/rtex/heygen/heygen-estudio-baixar.mjs:ro
+      - ./heygen-baixar-vps.mjs:${INEMA_HOME_CAIXA:-/home/inema}/projetos/explicavideos/engine/heygen-estudio-baixar.mjs:ro
+      - ./heygen-baixar-vps.mjs:${INEMA_HOME_CAIXA:-/home/inema}/projetos/rtex/heygen/heygen-estudio-baixar.mjs:ro
       # Estado do container (travas, ia.yaml convertidos, cota) sobrevive a rebuild.
-      - estado:/home/nmaldaner/.local/state
+      - estado:${INEMA_HOME_CAIXA:-/home/inema}/.local/state
     logging:
       driver: json-file
       options:

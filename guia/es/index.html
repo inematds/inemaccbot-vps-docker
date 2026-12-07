@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Guía (PT) del kit "Fábrica en una caja" (deploy Docker de inemaccbot + motores en un VPS, por Claude o por Codex; imagen por Codex). Versiones: en/ y es/.
-  Números: sección #prova (pruebas del 2 de diciembre de 2026, inemaccbot-vps README.md).
+  Números: sección #prova (pruebas del 2 de diciembre de 2026, inemaccbot-vps-docker README.md).
 -->
 <html lang="es">
 <head>
@@ -11,10 +11,10 @@
 <meta name="description" content="Kit gratis de INEMA. Creas un Docker en una VPS con el inemaccbot y 7 sistemas de video ya instalados (promoavatar, explicavideos, refazvideo, rtex, r7ex, radar viral y eventos extremos), todo funcionando con el Codex de tu suscripción, incluso con tu computadora apagada.">
 <meta property="og:title" content="Instala el inemaccbot completo: el bot y 7 sistemas de video listos en un Docker">
 <meta property="og:description" content="Tus robots de video en un servidor, 24 horas, solo con Codex. Kit gratis en inema.club, directo en internet.">
-<meta property="og:image" content="https://inematds.github.io/inemaccbot-vps/guia/assets/banner-es.jpg">
-<link rel="alternate" hreflang="pt-BR" href="https://inematds.github.io/inemaccbot-vps/guia/">
-<link rel="alternate" hreflang="en" href="https://inematds.github.io/inemaccbot-vps/guia/en/">
-<link rel="alternate" hreflang="es" href="https://inematds.github.io/inemaccbot-vps/guia/es/">
+<meta property="og:image" content="https://inematds.github.io/inemaccbot-vps-docker/guia/assets/banner-es.jpg">
+<link rel="alternate" hreflang="pt-BR" href="https://inematds.github.io/inemaccbot-vps-docker/guia/">
+<link rel="alternate" hreflang="en" href="https://inematds.github.io/inemaccbot-vps-docker/guia/en/">
+<link rel="alternate" hreflang="es" href="https://inematds.github.io/inemaccbot-vps-docker/guia/es/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -730,7 +730,7 @@
       <h3>Elige el avatar y la voz</h3>
       <p class="mut">En HeyGen, elige un avatar y una voz de la biblioteca o crea tu Digital Twin grabando tu consentimiento. Escucha la voz antes de generar. Puedes usar tu propia voz clonada o una voz lista.</p>
       <p class="mut">Para buscar los IDs del avatar y de la voz o consultar un video ya generado, usa una clave de lectura en Developers → API keys. Consultar esos datos y descargar un archivo listo no dispara una nueva generación.</p>
-      <p><a href="https://github.com/inematds/inemaccbot-vps/blob/main/README.md#heygen-estúdio-api-ou-assinatura">Mira cómo crear la clave, copiar los IDs y activar cada opción en el README.</a></p>
+      <p><a href="https://github.com/inematds/inemaccbot-vps-docker/blob/main/README.md#heygen-estúdio-api-ou-assinatura">Mira cómo crear la clave, copiar los IDs y activar cada opción en el README.</a></p>
     </div>
   </div>
   <div class="bloco">
@@ -743,7 +743,7 @@
       <li>La caja ya viene configurada en la ruta de la suscripción: indica los IDs de tu avatar y de tu voz. A partir de ahí, cada video descuenta de los créditos del plan.</li>
     </ol>
     <p class="mut">Si el inicio de sesión vence, el flujo avisa y se detiene, sin pasar a la billetera prepaga. Solo hay que repetir el paso 1.</p>
-    <p><a href="https://github.com/inematds/inemaccbot-vps/blob/main/README.md#entrar-pela-assinatura-créditos-do-plano">Los comandos de cada paso están en el README.</a></p>
+    <p><a href="https://github.com/inematds/inemaccbot-vps-docker/blob/main/README.md#entrar-pela-assinatura-créditos-do-plano">Los comandos de cada paso están en el README.</a></p>
   </div>
 </div></section>
 
@@ -792,7 +792,7 @@
       <button class="btn" id="copiar" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span id="copiarTxt">Copiar el pedido</span></button>
     </div>
-<pre id="pedidoTxt">Lee el README y los archivos del repositorio https://github.com/inematds/inemaccbot-vps (el paquete Docker; el bot es https://github.com/inematds/inemaccbot). Antes de cambiar cualquier cosa, comprueba qué existe en GitHub, qué hay ya en la VPS y qué robots y automatizaciones uso. Si todavía no tengo una VPS, explica cómo elegir una y cómo dar acceso por SSH.
+<pre id="pedidoTxt">Lee el README y los archivos del repositorio https://github.com/inematds/inemaccbot-vps-docker (el paquete Docker; el bot es https://github.com/inematds/inemaccbot). Antes de cambiar cualquier cosa, comprueba qué existe en GitHub, qué hay ya en la VPS y qué robots y automatizaciones uso. Si todavía no tengo una VPS, explica cómo elegir una y cómo dar acceso por SSH.
 
 Confirma conmigo si quiero crear una caja nueva o actualizar una que ya existe. Para crear, usa el clon Git y el modo nueva del preparador. Si la máquina ya tiene otra caja, elige otra carpeta de proyectos, otro nombre y otros puertos. Cada caja usa sus propios datos, login y token del bot. Para actualizar, confirma cuál es la caja objetivo, conserva su configuración y usa git pull --ff-only si el código ya está en un clon. Si la caja viene de una copia de archivos, presenta la migración a clon antes de cambiar cualquier carpeta.
 
@@ -807,8 +807,8 @@ Después de mi OK, instala o actualiza la caja, prueba una etapa de IA de cada r
   <span class="vh" id="aviso" role="status" aria-live="polite"></span>
   <div class="cartoes3">
     <div class="bloco"><h3>¿Quieres solo entender, sin instalar?</h3><p class="mut">Los tres flujos animados y la tabla de arriba son toda la explicación. No hay versión en línea: la caja corre en tu servidor.</p></div>
-    <div class="bloco"><h3>¿Dónde descargar?</h3><p class="mut">No hay instalador. La caja tiene repositorio propio (la página donde queda el código del kit), inemaccbot-vps, junto al bot: <a href="https://github.com/inematds/inemaccbot-vps" target="_blank" rel="noopener">github.com/inematds/inemaccbot</a>.</p></div>
-    <div class="bloco"><h3>¿Es técnico?</h3><p class="mut">La receta de la caja, los comandos, las pruebas hechas y el proceso de principio a fin están en el <a href="https://github.com/inematds/inemaccbot-vps/blob/main/README.md" target="_blank" rel="noopener">README de la caja</a> (las instrucciones técnicas, en portugués).</p></div>
+    <div class="bloco"><h3>¿Dónde descargar?</h3><p class="mut">No hay instalador. La caja tiene repositorio propio (la página donde queda el código del kit), inemaccbot-vps-docker, junto al bot: <a href="https://github.com/inematds/inemaccbot-vps-docker" target="_blank" rel="noopener">github.com/inematds/inemaccbot</a>.</p></div>
+    <div class="bloco"><h3>¿Es técnico?</h3><p class="mut">La receta de la caja, los comandos, las pruebas hechas y el proceso de principio a fin están en el <a href="https://github.com/inematds/inemaccbot-vps-docker/blob/main/README.md" target="_blank" rel="noopener">README de la caja</a> (las instrucciones técnicas, en portugués).</p></div>
   </div>
 </div></div></section>
 
@@ -856,7 +856,7 @@ Después de mi OK, instala o actualiza la caja, prueba una etapa de IA de cada r
   <nav aria-label="Pie de página">
     <span>inemaccbot-docker · kit de INEMA</span>
     <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
-    <a href="https://github.com/inematds/inemaccbot-vps" target="_blank" rel="noopener">GitHub</a>
+    <a href="https://github.com/inematds/inemaccbot-vps-docker" target="_blank" rel="noopener">GitHub</a>
   </nav>
   <button class="tema" id="tema" type="button">Tema claro</button>
 </div></footer>

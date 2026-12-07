@@ -3,6 +3,15 @@
 Versionamento `X.XX.YY` (patch incrementa o `YY`; minor incrementa o `XX` e carrega o `YY`; só major zera).
 A versão fica em `VERSION`.
 
+## 1.2.1 — 07/12/2026
+- **Repo renomeado para `inemaccbot-vps-docker`** (Nei). Guia novo: https://inematds.github.io/inemaccbot-vps-docker/guia/
+  (o endereço antigo do GitHub Pages não redireciona).
+- **Sem nome de pessoa no repo:** o usuário da caixa é `inema` e o home de dentro é `INEMA_HOME_CAIXA`
+  (padrão `/home/inema`). Motores com home fixo no código: `INEMA_HOME_CAIXA=<esse home>` no `.env`;
+  o `preparar-clone.sh` detecta e grava, o `diagnostico.sh` avisa. `INEMA_HOME_HOST` virou obrigatório.
+  `sincronizar.sh` lê `VPS_HOME`/`VPS_USUARIO` do `vps.local`. Crontab usa `$HOME/projetos`.
+- Imagem testada nos dois homes (`/home/inema` e o legado): usuário, home, Chromium e Claude Code.
+
 ## 1.1.1 — 07/12/2026
 - Guia (PT/EN/ES) e README: seção "O que tem na caixa", robô por robô (o que faz e como chama), com link no menu.
 
@@ -16,7 +25,7 @@ A versão fica em `VERSION`.
 
 ## 1.0.0 — 07/12/2026
 - Repo próprio do pacote Docker da VPS, que morava em `inemaccbot/deploy/docker` (inemaccbot 0.38.15).
-  Mora em `<projetos>/inemaccbot-vps`, ao lado do bot; o `preparar-clone.sh` clona o `inemaccbot` se faltar.
+  Mora em `<projetos>/inemaccbot-vps-docker`, ao lado do bot; o `preparar-clone.sh` clona o `inemaccbot` se faltar.
   Mesmo nome de projeto Compose (`inema-motores`): volumes e logins continuam ao migrar.
 - refazvideo com os recursos dos outros motores: `baixar-vps.py` e `transcrever-vps.py` entram por bind-mount
   sobre `inemavox/baixar_v1.py` e `transcrever_v1.py` (mesma linha de comando; yt-dlp e Whisper residente 7871).

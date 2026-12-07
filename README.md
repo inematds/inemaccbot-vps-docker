@@ -1,11 +1,11 @@
-# inemaccbot-vps — inemaccbot + motores de vídeo num Docker na VPS, pelo Claude ou pelo Codex
+# inemaccbot-vps-docker — inemaccbot + motores de vídeo num Docker na VPS, pelo Claude ou pelo Codex
 
 [English](README.en.md) · [Español](README.es.md)
 
 Este é o **pacote da VPS** (Nei, 07/12/2026: "um inemaccbot em projeto separado para o docker"). O bot
 continua um só, no repo [`inemaccbot`](https://github.com/inematds/inemaccbot): este repo traz a caixa
 Docker, os catálogos da VPS e os **substitutos** do que a VPS não tem (GPU, inemavox, inemaimg), montados
-por cima dos motores sem mudar os repos deles. Mora ao lado do bot: `<projetos>/inemaccbot-vps` e
+por cima dos motores sem mudar os repos deles. Mora ao lado do bot: `<projetos>/inemaccbot-vps-docker` e
 `<projetos>/inemaccbot`.
 
 Pedido do Nei (02/12/2026): rodar o **inemaccbot** com **promoavatar**, **explicavideos**,
@@ -15,7 +15,7 @@ créditos da assinatura HeyGen** e **imagens pelo Codex `image_gen`**. Na 1.1.0 
 ganhou a chave **`CAIXA_MOTOR=claude|codex`**: um repo só, o "cérebro" escolhido por caixa
 (ver [Motor da caixa](#motor-da-caixa-claude-ou-codex)).
 
-📖 Guia para leigos ("Fábrica numa caixa", PT/EN/ES): https://inematds.github.io/inemaccbot-vps/guia/
+📖 Guia para leigos ("Fábrica numa caixa", PT/EN/ES): https://inematds.github.io/inemaccbot-vps-docker/guia/
 
 [Prompt de instalação para copiar](PROMPT-INSTALACAO.md)
 
@@ -23,7 +23,7 @@ ganhou a chave **`CAIXA_MOTOR=claude|codex`**: um repo só, o "cérebro" escolhi
 - **IA:** `CAIXA_MOTOR=codex` (padrão: tudo pelo Codex, assinatura ChatGPT, `~/.codex` montado) ou `CAIXA_MOTOR=claude` (tudo pelo Claude Code da assinatura, imagem pelo Codex).
   Não há Claude no container: `claude` é um aviso que sai com 127 e diz qual passo trocar.
 - **Código:** os clones ficam na pasta de projetos que você escolher no host. Na caixa, eles
-  são montados em `/home/nmaldaner/projetos`, o caminho esperado pelos motores.
+  são montados em `/home/inema/projetos` (`INEMA_HOME_CAIXA`), o caminho esperado pelos motores.
 
 ## Criar ou atualizar por clone Git
 
@@ -35,8 +35,8 @@ que tenha acesso ao Docker.
 ```bash
 mkdir -p ~/caixas/video-1
 cd ~/caixas/video-1
-git clone https://github.com/inematds/inemaccbot-vps.git
-cd inemaccbot-vps
+git clone https://github.com/inematds/inemaccbot-vps-docker.git
+cd inemaccbot-vps-docker
 ./diagnostico.sh
 ./preparar-clone.sh nova video-1 8202 8090
 ```
@@ -64,7 +64,7 @@ deles, o diagnóstico e o preparo indicam o que está presente. O agregador
 ### Atualizar uma caixa que já é um clone
 
 ```bash
-cd ~/caixas/video-1/inemaccbot-vps
+cd ~/caixas/video-1/inemaccbot-vps-docker
 git pull --ff-only
 git -C ../inemaccbot pull --ff-only
 ./preparar-clone.sh atualizar
@@ -96,12 +96,14 @@ Até 07/12/2026 o pacote morava em `inemaccbot/deploy/docker`. O nome do projeto
 (`inema-motores`), então volumes (login OAuth do HeyGen, estado, filas) continuam os mesmos.
 
 ```bash
-cd ~/projetos && git clone https://github.com/inematds/inemaccbot-vps.git   # ou ./sincronizar.sh da spark
-cp inemaccbot/deploy/docker/.env inemaccbot-vps/.env                       # segredos da caixa
+cd ~/projetos && git clone https://github.com/inematds/inemaccbot-vps-docker.git   # ou ./sincronizar.sh da spark
+cp inemaccbot/deploy/docker/.env inemaccbot-vps-docker/.env                       # segredos da caixa
+# no .env copiado: INEMA_HOME_HOST=<home do dono dos repos> e INEMA_HOME_CAIXA=<o mesmo caminho que
+# a caixa antiga usava por dentro>, para nada mudar de lugar (o ./diagnostico.sh avisa se faltar)
 docker exec inema-motores ls ~/.local/state/inema-motores/ >/dev/null      # caixa no ar?
 # antes de recriar: nenhum render em voo (bot: /status; ou docker top inema-motores)
 cd inemaccbot/deploy/docker && docker compose down
-cd ~/projetos/inemaccbot-vps && python3 catalogos-vps.py && docker compose up -d --build
+cd ~/projetos/inemaccbot-vps-docker && python3 catalogos-vps.py && docker compose up -d --build
 ./diagnostico.sh
 ```
 
@@ -166,7 +168,7 @@ entrypoint gera o `ambiente.sh` do motor e roda `inema-codex-ia --motor <motor>`
 Ligar o Claude numa caixa (assinatura; nunca chave de API):
 
 ```bash
-cd ~/projetos/inemaccbot-vps
+cd ~/projetos/inemaccbot-vps-docker
 docker compose build                                                       # imagem com Claude Code + Codex
 docker compose run --rm --no-deps --entrypoint claude-real motores setup-token   # abre o link, devolve o token
 # no .env da caixa: CAIXA_MOTOR=claude e CLAUDE_CODE_OAUTH_TOKEN=<token>
@@ -181,7 +183,7 @@ junto com o motor.
 
 ## Uma caixa, ativação por recurso
 
-Na VPS, em `inemaccbot-vps`, rode `./diagnostico.sh` antes de instalar ou atualizar. Ele
+Na VPS, em `inemaccbot-vps-docker`, rode `./diagnostico.sh` antes de instalar ou atualizar. Ele
 mostra o que existe no disco, a presença das configurações privadas e os serviços em execução.
 O diagnóstico não mostra valores de credenciais, testa cotas ou chama provedores de IA.
 
@@ -310,7 +312,7 @@ no seu navegador e não passa pela VPS.
 
 **1. Peça o código na VPS**
 ```bash
-cd ~/projetos/inemaccbot-vps
+cd ~/projetos/inemaccbot-vps-docker
 docker compose run --rm --no-deps --entrypoint env motores \
   -u HEYGEN_API_KEY heygen auth login --device
 ```
@@ -359,16 +361,16 @@ Referência: [Autenticação da CLI oficial](https://github.com/heygen-com/heyge
    gera `fluxos.vps.json`/`skills.vps.json`. Se você preparou os repos diretamente na VPS, rode
    `python3 catalogos-vps.py` nesta pasta antes de subir o Compose.
 2. 🧠 **Token** (uma vez): bot novo no @BotFather → `BOT_TOKEN=` em
-   `/home/nmaldaner/projetos/inemaccbot/.env` na VPS (modelo: `env.bot.exemplo`). Nunca o token
+   `~/projetos/inemaccbot/.env` na VPS (modelo: `env.bot.exemplo`). Nunca o token
    do bot da spark.
-3. ⚙️ **Subir** (na VPS, pasta `inemaccbot-vps`): crie os `.env` a partir dos exemplos nas
+3. ⚙️ **Subir** (na VPS, pasta `inemaccbot-vps-docker`): crie os `.env` a partir dos exemplos nas
    instalações novas, escolha o motor (`CAIXA_MOTOR=codex` ou `claude`; com `claude`, antes o token do
    passo "Motor da caixa") e rode `docker compose up -d --build`. O entrypoint
    sobe o Xvfb `:99`, confere os logins do motor, converte os `ia.yaml` para o motor, faz `npm ci`/build x86 quando
    o código mudou, liga o supercronic e roda o bot. Sem token, fica de pé só com os timers.
 4. 🧠 **Login do HeyGen pela assinatura** (uma vez por VPS): a caixa vem em `HEYGEN_VIA=creditos`. Sem este
    passo, todo vídeo com avatar para em "o modo creditos exige login OAuth". Num terminal interativo, na pasta
-   `inemaccbot-vps`: `docker compose run --rm --no-deps --entrypoint env motores -u HEYGEN_API_KEY heygen auth login --device`,
+   `inemaccbot-vps-docker`: `docker compose run --rm --no-deps --entrypoint env motores -u HEYGEN_API_KEY heygen auth login --device`,
    depois o mesmo com `heygen auth status`; os IDs de avatar e voz no `.env` e `docker compose up -d`. A CLI só
    existe dentro da imagem.
    Passo a passo em [Entrar pela assinatura](#entrar-pela-assinatura-créditos-do-plano).
@@ -407,11 +409,11 @@ para o YouTube e o bot entrega como antes, porque `resolverEntradaX3` só usa o 
 
 ### 1. Liberar o painel na sua VPS (uma vez)
 
-No host da VPS, pasta `inemaccbot-vps`:
+No host da VPS, pasta `inemaccbot-vps-docker`:
 
 ```bash
 # pasta dos logins do YouTube por canal (do usuário do container, senão o Docker cria como root)
-install -d -o nmaldaner -g nmaldaner -m 700 /home/nmaldaner/.config/yt-pub-x3
+install -d -o "$USER" -g "$USER" -m 700 "$HOME/.config/yt-pub-x3"
 
 # nome curto da VPS na tailnet (primeira coluna da linha, ex.: minha-vps)
 tailscale status --self --peers=false
@@ -450,7 +452,7 @@ Ver a senha (da sua máquina, com a chave que entra na VPS):
 
 ```bash
 ssh -i ~/.ssh/<chave> root@<ip-da-vps> \
-  grep X3_PAINEL_SENHA /home/nmaldaner/projetos/inemaccbot-vps/.env
+  grep X3_PAINEL_SENHA ~/projetos/inemaccbot-vps-docker/.env
 ```
 
 Trocar a senha: edite a linha no `.env` e rode `docker compose up -d`.
@@ -474,7 +476,7 @@ Tudo dentro do container: `docker compose exec motores bash`, depois `cd ~/proje
    - `destino_id`: o id do canal no YouTube (`UC…`, em youtube.com/account_advanced). Sem ele o login
      não é aceito: é por ele que o x3 confere se você entrou na conta certa.
    - `destino_nome`, `url`, `youtube.horarios` (um vídeo por horário), `youtube.privacy`.
-   - `config_dir: /home/nmaldaner/.config/yt-pub-x3/youtube/<canal>`. Tem de ser exatamente essa pasta,
+   - `config_dir: /home/inema/.config/yt-pub-x3/youtube/<canal>`. Tem de ser exatamente essa pasta,
      senão o painel recusa o Autenticar ("ainda lê o login da pasta antiga").
    - `rs.provedor: ''` se o canal não agenda nas redes (Metricool fica para depois).
    - `ativo: false` por enquanto.
@@ -534,11 +536,11 @@ Detalhes:
 
 ```bash
 ssh -i ~/.ssh/<chave> root@<ip-da-vps6>        # ver wifi/VPS.md
-cd /home/nmaldaner/projetos/inemaccbot-vps
+cd ~/projetos/inemaccbot-vps-docker
 docker compose ps                     # Up?
 docker compose logs -f                # boot + bot
 docker compose restart                # depois de mudar .env/token
-docker compose exec motores bash      # entrar (usuário nmaldaner)
+docker compose exec motores bash      # entrar (usuário inema)
 docker compose exec motores codex login status
 ```
 

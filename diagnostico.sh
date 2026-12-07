@@ -14,7 +14,7 @@ campo() {
 home_caixa="$(campo .env INEMA_HOME_HOST)"
 home_caixa="${home_caixa#\'}"
 home_caixa="${home_caixa%\'}"
-home_caixa="${home_caixa:-/home/nmaldaner}"
+home_caixa="${home_caixa:-$HOME}"
 presente() {
     if [[ -f "$2" ]]; then printf '%s: presente\n' "$1"; else printf '%s: falta\n' "$1"; fi
 }
@@ -51,6 +51,14 @@ configurado 'Token do Telegram' BOT_TOKEN ../inemaccbot/.env
 configurado 'Lista de chats' ALLOWED_CHAT_IDS ../inemaccbot/.env
 configurado 'Senha do painel' X3_PAINEL_SENHA .env
 configurado 'IDs do avatar' HEYGEN_AVATAR_ID .env
+caixa_home="$(campo .env INEMA_HOME_CAIXA)"; caixa_home="${caixa_home:-/home/inema}"
+fixo="$(for r in inemaccbot explicavideos refazvideo rtex r7ex eventosextremospub finviral futviral contaviral saudeviral advviral yt-pub-x3 inemavox; do
+    [[ -d "$projetos/$r/.git" ]] && git -C "$projetos/$r" grep -ohE '/home/[A-Za-z0-9_.-]+/projetos' -- ':!*.md' ':!*.html' ':!*.json' ':!*.jsonl' ':!*.txt' 2>/dev/null || true
+  done | sed 's|/projetos$||' | sort | uniq -c | sort -rn | awk 'NR==1{print $2}')"
+printf 'Home dentro da caixa: %s\n' "$caixa_home"
+if [[ -n "$fixo" && "$fixo" != "$caixa_home" ]]; then
+  printf 'AVISO: os motores trazem %s fixo no código; ponha INEMA_HOME_CAIXA=%s no .env e reconstrua (docker compose up -d --build).\n' "$fixo" "$fixo"
+fi
 motor="$(campo .env CAIXA_MOTOR)"; printf 'Motor da caixa: %s (imagem: Codex)\n' "${motor:-codex}"
 if [[ "${motor:-codex}" == claude ]]; then configurado 'Login do Claude (token da assinatura)' CLAUDE_CODE_OAUTH_TOKEN .env; fi
 for item in GROQ_API_KEY HEYGEN_API_KEY ELEVENLABS_API_KEY FISH_AUDIO_API_KEY; do

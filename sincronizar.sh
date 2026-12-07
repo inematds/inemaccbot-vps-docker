@@ -14,13 +14,16 @@ set -euo pipefail
 [ -f "$(dirname "$0")/vps.local" ] && . "$(dirname "$0")/vps.local"
 VPS="${VPS:?defina VPS=root@<ip> em vps.local}"
 CHAVE="${CHAVE:?defina CHAVE=<arquivo da chave ssh> em vps.local}"
-DEST=/home/nmaldaner/projetos
+# Na VPS: VPS_HOME (home do dono dos repos) e VPS_USUARIO também podem vir do vps.local.
+VPS_HOME="${VPS_HOME:-/home/inema}"
+VPS_USUARIO="${VPS_USUARIO:-inema}"
+DEST="$VPS_HOME/projetos"
 SRC="$HOME/projetos"
 SSH="ssh -i $CHAVE -o ConnectTimeout=15"
 
 SECO="--dry-run"; [ "${1:-}" = "--aplicar" ] && SECO=""
 
-REPOS=(inemaccbot inemaccbot-vps promoavatar explicavideos refazvideo rtex r7ex radar-viral eventosextremospub
+REPOS=(inemaccbot inemaccbot-vps-docker promoavatar explicavideos refazvideo rtex r7ex radar-viral eventosextremospub
        finviral saudeviral advviral futviral contaviral inema-design yt-pubx yt-pub-x3)
 
 COMUM=(--exclude=node_modules/ --exclude=.git/config --exclude=__pycache__/ --exclude='*.pyc'
@@ -39,7 +42,7 @@ for r in "${REPOS[@]}"; do
     inemaccbot) extra=(--exclude=/state/ --exclude=/.env --exclude='/.env.*' --exclude='/inemaccbot.db*'
                        --exclude=/dist/ --exclude=/backups/) ;;
     # O .env do pacote tem os segredos da caixa da VPS: nunca sai daqui.
-    inemaccbot-vps) extra=(--exclude=/.env) ;;
+    inemaccbot-vps-docker) extra=(--exclude=/.env) ;;
     explicavideos) extra=(--exclude=/videos/ --exclude=/textos/) ;;
     rtex|r7ex) extra=(--exclude=/producao/saida/ --exclude=/producao/estado.json --exclude=/fila/fila.json) ;;
     # x3 da VPS = só o código (Nei, 04/12/2026). Fila, banco, canais e logins são da spark: copiar
@@ -60,11 +63,11 @@ echo "== biblioteca-sons"
 rsync -az $SECO -e "$SSH" "${COMUM[@]}" "$SRC/biblioteca-sons/" "$VPS:$DEST/biblioteca-sons/"
 # modelos.env: os níveis INEMA_CODEX_* que o ia_motor resolve (a cópia da VPS era de 04/11).
 echo "== modelos.env"
-rsync -az $SECO -e "$SSH" "$HOME/.config/inema/modelos.env" "$VPS:/home/nmaldaner/.config/inema/modelos.env"
+rsync -az $SECO -e "$SSH" "$HOME/.config/inema/modelos.env" "$VPS:$VPS_HOME/.config/inema/modelos.env"
 
 if [ -z "$SECO" ]; then
-  $SSH "$VPS" "chown -R nmaldaner:nmaldaner $DEST /home/nmaldaner/.config/inema"
-  echo "pronto. Na VPS: cd $DEST/inemaccbot-vps && docker compose up -d --build"
+  $SSH "$VPS" "chown -R $VPS_USUARIO:$VPS_USUARIO $DEST $VPS_HOME/.config/inema"
+  echo "pronto. Na VPS: cd $DEST/inemaccbot-vps-docker && docker compose up -d --build"
 else
   echo "(dry-run — repita com --aplicar)"
 fi
