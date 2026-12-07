@@ -369,6 +369,8 @@
     .tabela td::before{content:attr(data-l) ": ";font-weight:600;color:var(--mut)}
     .tabela td:last-child{color:var(--txt);font-weight:600}
   }
+#dentro .tabela th{white-space:normal;overflow-wrap:anywhere}
+.tabela th.grupo{background:rgba(250,204,21,.12);color:#FACC15;text-align:left;font-family:Sora,sans-serif}
 </style>
 </head>
 <body>
@@ -380,7 +382,7 @@
     <a class="pro" href="https://inema.pro" target="_blank" rel="noopener">PRO</a>
   </span>
   <nav class="menu" aria-label="Sections">
-    <a href="#jeitos">What goes in the box</a><a href="#importantes">Key questions</a><a href="#comecar">In practice</a><a href="#video">Video</a><a href="#prova">Measured</a>
+    <a href="#jeitos">What goes in the box</a><a href="#dentro">Robots</a><a href="#importantes">Key questions</a><a href="#comecar">In practice</a><a href="#video">Video</a><a href="#prova">Measured</a>
   </nav>
   <span class="lang" aria-label="Language">
     <a href="../">PT</a>
@@ -579,6 +581,35 @@
     </tbody>
   </table>
   </div>
+</div></section>
+
+<section id="dentro"><div class="wrap">
+  <p class="kicker">What's in the box</p>
+  <h2>The robots inside the box, one by one</h2>
+  <p class="sub">The box comes with the bot and all the video robots already installed. The ones you call through Telegram work as soon as the bot starts. The ones that run on their own stay off until you choose which ones to turn on.</p>
+  <div class="tabela-wrap">
+    <table class="tabela">
+      <thead><tr><th>Robot</th><th>What it does</th><th>How to call it</th></tr></thead>
+      <tbody>
+        <tr><th colspan="3" class="grupo">You ask on Telegram</th></tr>
+        <tr><th data-l="Robot">inemaccbot</th><td data-l="What it does">the bot: it receives your request, calls the right robot and sends back the video link. <a href="https://inematds.github.io/inemaccbot/guia/" target="_blank" rel="noopener">guide</a></td><td data-l="How to call it">always on (with the bot token)</td></tr>
+        <tr><th data-l="Robot">promoavatar</th><td data-l="What it does">one sentence becomes 12 scripts for 12 audiences; you approve, the avatar records and out comes the reel. <a href="https://inematds.github.io/promoavatar/guia/" target="_blank" rel="noopener">guide</a></td><td data-l="How to call it"><code>/promoavatar &lt;frase&gt;</code></td></tr>
+        <tr><th data-l="Robot">explicavideos</th><td data-l="What it does">a subject becomes an explainer video with your avatar, horizontal (16:9), vertical (9:16) or both. <a href="https://inematds.github.io/explicavideos/guia/" target="_blank" rel="noopener">guide</a></td><td data-l="How to call it"><code>/explicavideo &lt;assunto&gt;</code></td></tr>
+        <tr><th data-l="Robot">rtex</th><td data-l="What it does">a topic becomes a vertical reel, in several parts, ending with an opinion question. <a href="https://inematds.github.io/rtex/guia/" target="_blank" rel="noopener">guide</a></td><td data-l="How to call it"><code>/rtex &lt;tema&gt;</code></td></tr>
+        <tr><th data-l="Robot">r7ex</th><td data-l="What it does">a topic becomes a viral reel in 7 steps (hook, fear, desire… all the way to the comment). <a href="https://inematds.github.io/r7ex/guia/" target="_blank" rel="noopener">guide</a></td><td data-l="How to call it"><code>/r7ex &lt;tema&gt;</code></td></tr>
+        <tr><th data-l="Robot">refazvideo</th><td data-l="What it does">a reference video becomes a new video in Portuguese, with your avatar. <a href="https://inematds.github.io/refazvideo/guia/" target="_blank" rel="noopener">guide</a></td><td data-l="How to call it"><code>/refazvideo &lt;link&gt; &lt;assunto&gt;</code></td></tr>
+        <tr><th colspan="3" class="grupo">Run on their own on a schedule (off until you turn them on)</th></tr>
+        <tr><th data-l="Robot">eventosextremospub (weather)</th><td data-l="What it does">weather videos: forecast, daily, alert, weekly, world, south and earthquakes. <a href="https://inematds.github.io/eventosextremospub/guia/" target="_blank" rel="noopener">guide</a></td><td data-l="How to call it">schedules in the <code>clima</code> group</td></tr>
+        <tr><th data-l="Robot">viral radar: finviral, futviral, contaviral, saudeviral, advviral</th><td data-l="What it does">one video a day in each niche: finance, soccer, accounting, health and law. <a href="https://inematds.github.io/finviral/guia/" target="_blank" rel="noopener">guide</a></td><td data-l="How to call it">schedules in the <code>radar</code> group (2 a.m. to 6 a.m.)</td></tr>
+        <tr><th data-l="Robot">rtex and r7ex production</th><td data-l="What it does">finishes the reels requested in the bot: avatar, editing and review.</td><td data-l="How to call it">every 5 min, <code>producao</code> group (without it, <code>/rtex</code> and <code>/r7ex</code> stop halfway)</td></tr>
+        <tr><th colspan="3" class="grupo">Publishing</th></tr>
+        <tr><th data-l="Robot">yt-pub-x3</th><td data-l="What it does">a single publishing queue for your YouTube channels, with a dashboard on port 8090. <a href="https://inematds.github.io/yt-pub-x3/guia/" target="_blank" rel="noopener">guide</a></td><td data-l="How to call it">in simulation mode until you register a channel and turn publishing on</td></tr>
+        <tr><th colspan="3" class="grupo">Support, no command of their own</th></tr>
+        <tr><th data-l="Robot">inema-design, yt-pubx, sound library</th><td data-l="What it does">brand colors and fonts, uploading to YouTube, music and sound effects for the videos.</td><td data-l="How to call it">used by the robots above</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="mut">Each robot stays in its own project, just like on your computer. The box only swaps out, from the outside, what used to need a graphics card (transcription, images, voice) and picks the AI that does the thinking (Claude or Codex).</p>
 </div></section>
 
 <section id="importantes"><div class="wrap">

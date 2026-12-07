@@ -369,6 +369,8 @@
     .tabela td::before{content:attr(data-l) ": ";font-weight:600;color:var(--mut)}
     .tabela td:last-child{color:var(--txt);font-weight:600}
   }
+#dentro .tabela th{white-space:normal;overflow-wrap:anywhere}
+.tabela th.grupo{background:rgba(250,204,21,.12);color:#FACC15;text-align:left;font-family:Sora,sans-serif}
 </style>
 </head>
 <body>
@@ -380,7 +382,7 @@
     <a class="pro" href="https://inema.pro" target="_blank" rel="noopener">PRO</a>
   </span>
   <nav class="menu" aria-label="Seções">
-    <a href="#jeitos">O que vai na caixa</a><a href="#importantes">Questões</a><a href="#comecar">Na prática</a><a href="#video">Vídeo</a><a href="#prova">Medido</a>
+    <a href="#jeitos">O que vai na caixa</a><a href="#dentro">Robôs</a><a href="#importantes">Questões</a><a href="#comecar">Na prática</a><a href="#video">Vídeo</a><a href="#prova">Medido</a>
   </nav>
   <span class="lang" aria-label="Idioma">
     <a class="on" href="./" aria-current="true">PT</a>
@@ -579,6 +581,35 @@
     </tbody>
   </table>
   </div>
+</div></section>
+
+<section id="dentro"><div class="wrap">
+  <p class="kicker">O que tem na caixa</p>
+  <h2>Os robôs que vão dentro da caixa, um por um</h2>
+  <p class="sub">A caixa leva o bot e todos os robôs de vídeo já instalados. Os que você chama pelo Telegram funcionam assim que o bot sobe. Os que rodam sozinhos ficam desligados até você escolher quais ligar.</p>
+  <div class="tabela-wrap">
+    <table class="tabela">
+      <thead><tr><th>Robô</th><th>O que faz</th><th>Como chama</th></tr></thead>
+      <tbody>
+        <tr><th colspan="3" class="grupo">Você pede no Telegram</th></tr>
+        <tr><th data-l="Robô">inemaccbot</th><td data-l="O que faz">o bot: recebe o seu pedido, chama o robô certo e devolve o link do vídeo. <a href="https://inematds.github.io/inemaccbot/guia/" target="_blank" rel="noopener">guia</a></td><td data-l="Como chama">sempre ligado (com o token do bot)</td></tr>
+        <tr><th data-l="Robô">promoavatar</th><td data-l="O que faz">uma frase vira 12 textos para 12 públicos; você aprova, o avatar grava e sai o reel. <a href="https://inematds.github.io/promoavatar/guia/" target="_blank" rel="noopener">guia</a></td><td data-l="Como chama"><code>/promoavatar &lt;frase&gt;</code></td></tr>
+        <tr><th data-l="Robô">explicavideos</th><td data-l="O que faz">um assunto vira vídeo explicativo com o seu avatar, deitado (16:9), em pé (9:16) ou os dois. <a href="https://inematds.github.io/explicavideos/guia/" target="_blank" rel="noopener">guia</a></td><td data-l="Como chama"><code>/explicavideo &lt;assunto&gt;</code></td></tr>
+        <tr><th data-l="Robô">rtex</th><td data-l="O que faz">um tema vira reel em pé, em várias peças, fechando com uma pergunta de opinião. <a href="https://inematds.github.io/rtex/guia/" target="_blank" rel="noopener">guia</a></td><td data-l="Como chama"><code>/rtex &lt;tema&gt;</code></td></tr>
+        <tr><th data-l="Robô">r7ex</th><td data-l="O que faz">um tema vira reel viral em 7 etapas (gancho, medo, desejo… até o comentário). <a href="https://inematds.github.io/r7ex/guia/" target="_blank" rel="noopener">guia</a></td><td data-l="Como chama"><code>/r7ex &lt;tema&gt;</code></td></tr>
+        <tr><th data-l="Robô">refazvideo</th><td data-l="O que faz">um vídeo de referência vira um vídeo novo em português, com o seu avatar. <a href="https://inematds.github.io/refazvideo/guia/" target="_blank" rel="noopener">guia</a></td><td data-l="Como chama"><code>/refazvideo &lt;link&gt; &lt;assunto&gt;</code></td></tr>
+        <tr><th colspan="3" class="grupo">Rodam sozinhos no horário (desligados até você ligar)</th></tr>
+        <tr><th data-l="Robô">eventosextremospub (clima)</th><td data-l="O que faz">vídeos do tempo: previsão, dia, alerta, semana, mundo, sul e terremotos. <a href="https://inematds.github.io/eventosextremospub/guia/" target="_blank" rel="noopener">guia</a></td><td data-l="Como chama">horários do grupo <code>clima</code></td></tr>
+        <tr><th data-l="Robô">radar viral: finviral, futviral, contaviral, saudeviral, advviral</th><td data-l="O que faz">um vídeo por dia em cada nicho: finanças, futebol, contabilidade, saúde e direito. <a href="https://inematds.github.io/finviral/guia/" target="_blank" rel="noopener">guia</a></td><td data-l="Como chama">horários do grupo <code>radar</code> (02h às 06h)</td></tr>
+        <tr><th data-l="Robô">produção do rtex e do r7ex</th><td data-l="O que faz">termina os reels pedidos no bot: avatar, montagem e revisão.</td><td data-l="Como chama">a cada 5 min, grupo <code>producao</code> (sem ele o <code>/rtex</code> e o <code>/r7ex</code> param no meio)</td></tr>
+        <tr><th colspan="3" class="grupo">Publicação</th></tr>
+        <tr><th data-l="Robô">yt-pub-x3</th><td data-l="O que faz">fila única de publicação nos canais do YouTube, com painel na porta 8090. <a href="https://inematds.github.io/yt-pub-x3/guia/" target="_blank" rel="noopener">guia</a></td><td data-l="Como chama">em simulação até você cadastrar um canal e ligar a publicação</td></tr>
+        <tr><th colspan="3" class="grupo">Apoio, sem comando próprio</th></tr>
+        <tr><th data-l="Robô">inema-design, yt-pubx, biblioteca de sons</th><td data-l="O que faz">cores e fontes da marca, envio ao YouTube, música e efeitos dos vídeos.</td><td data-l="Como chama">usados pelos robôs acima</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="mut">Cada robô continua no projeto dele, igual ao do seu computador. A caixa só troca, por fora, o que pedia placa de vídeo (transcrição, imagem, voz) e escolhe a IA que pensa (Claude ou Codex).</p>
 </div></section>
 
 <section id="importantes"><div class="wrap">

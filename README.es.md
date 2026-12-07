@@ -105,6 +105,28 @@ cd ~/projetos/inemaccbot-vps && python3 catalogos-vps.py && docker compose up -d
 ./diagnostico.sh
 ```
 
+## Qué hay en la caja, robot por robot
+
+| Robot | Qué hace | Cómo se llama |
+|---|---|---|
+| **Pedido en Telegram** | | |
+| inemaccbot | el bot: recibe el pedido, llama al robot y devuelve el enlace | siempre encendido (token del bot) |
+| promoavatar | una frase → 12 textos para 12 públicos → tú apruebas → reel con avatar | `/promoavatar <frase>` |
+| explicavideos | tema → video explicativo con avatar (16:9, 9:16 o ambos) | `/explicavideo <assunto>` |
+| rtex | tema → reel 9:16 en N piezas con pregunta de opinión | `/rtex <tema>` |
+| r7ex | tema → reel viral en 7 etapas de disparador | `/r7ex <tema>` |
+| refazvideo | video de referencia → video nuevo en PT con avatar | `/refazvideo <link> <assunto>` |
+| **Programados (apagados hasta `MOTORES_TIMERS`)** | | |
+| eventosextremospub | clima: pronóstico, día, alerta, semana, mundo, sur, terremotos | grupo `clima` |
+| radar-viral + finviral, futviral, contaviral, saudeviral, advviral | un video por día por nicho (finanzas, fútbol, contabilidad, salud, derecho) | grupo `radar` (02h–06h) |
+| producción de rtex y r7ex | termina los reels pedidos en el bot | grupo `producao`, cada 5 min |
+| **Publicación** | | |
+| yt-pub-x3 | cola única de publicación en YouTube + panel 8090 | `X3=1`; simulación hasta `X3_PUBLICAR=1` y un canal |
+| **Apoyo** | | |
+| inema-design, yt-pubx, biblioteca-sons | marca, envío a YouTube, música y efectos | usados por los robots |
+
+Guías de cada uno: `https://inematds.github.io/<repo>/guia/`.
+
 ## Qué se ejecuta dentro
 
 | Pieza | Cómo entra | En la caja Codex (predeterminada) |

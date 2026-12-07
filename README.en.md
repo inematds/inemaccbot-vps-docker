@@ -105,6 +105,28 @@ cd ~/projetos/inemaccbot-vps && python3 catalogos-vps.py && docker compose up -d
 ./diagnostico.sh
 ```
 
+## What's in the box, robot by robot
+
+| Robot | What it does | How to call it |
+|---|---|---|
+| **Request via Telegram** | | |
+| inemaccbot | the bot: receives the request, calls the robot and returns the link | always on (bot token) |
+| promoavatar | one sentence → 12 texts for 12 audiences → you approve → reel with avatar | `/promoavatar <frase>` |
+| explicavideos | topic → explainer video with avatar (16:9, 9:16 or both) | `/explicavideo <assunto>` |
+| rtex | theme → 9:16 reel in N pieces with an opinion question | `/rtex <tema>` |
+| r7ex | theme → viral reel in 7 trigger stages | `/r7ex <tema>` |
+| refazvideo | reference video → new video in PT with avatar | `/refazvideo <link> <assunto>` |
+| **Scheduled (off until `MOTORES_TIMERS`)** | | |
+| eventosextremospub | weather: forecast, day, alert, week, world, south, earthquakes | group `clima` |
+| radar-viral + finviral, futviral, contaviral, saudeviral, advviral | one video per day per niche (finance, soccer, accounting, health, law) | group `radar` (02h–06h) |
+| rtex and r7ex production | finishes the reels requested in the bot | group `producao`, every 5 min |
+| **Publishing** | | |
+| yt-pub-x3 | single YouTube publishing queue + 8090 dashboard | `X3=1`; simulation until `X3_PUBLICAR=1` and one channel |
+| **Support** | | |
+| inema-design, yt-pubx, biblioteca-sons | branding, YouTube upload, music and sound effects | used by the robots |
+
+Guides for each one: `https://inematds.github.io/<repo>/guia/`.
+
 ## What runs inside
 
 | Component | How it comes in | In the Codex box (default) |

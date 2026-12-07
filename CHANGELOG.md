@@ -3,6 +3,9 @@
 Versionamento `X.XX.YY` (patch incrementa o `YY`; minor incrementa o `XX` e carrega o `YY`; só major zera).
 A versão fica em `VERSION`.
 
+## 1.1.1 — 07/12/2026
+- Guia (PT/EN/ES) e README: seção "O que tem na caixa", robô por robô (o que faz e como chama), com link no menu.
+
 ## 1.1.0 — 07/12/2026
 - **Motor da caixa: `CAIXA_MOTOR=claude|codex`** (Nei: um repo só em vez de dois). `codex` segue o padrão.
   `claude` põe bot, roteiros, críticos, revisão visual e tradução no Claude Code da assinatura
