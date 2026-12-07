@@ -3,3 +3,4 @@ fluxos.vps.json
 skills.vps.json
 vps.local
 __pycache__/
+*.local

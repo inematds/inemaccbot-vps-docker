@@ -1,5 +1,5 @@
 #!/bin/bash
-# sincronizar.sh — leva da spark para a VPS6 o código dos repos que o inema-motores usa
+# sincronizar.sh — leva da spark para uma VPS (padrão: a do vps.local) o código dos repos que o inema-motores usa
 # e este pacote Docker. Só código: sem mídia, sem estado, sem node_modules (o
 # container compila para x86), sem o .env/banco do bot e sem .git/config (a VPS
 # tem remotos/chaves próprios — ver wifi/VPS6-MIGRACAO.md).
@@ -11,7 +11,9 @@ set -euo pipefail
 #   VPS=root@<ip-da-vps>
 #   CHAVE=$HOME/.ssh/<chave-que-entra-na-vps>
 # (os valores da VPS6 estão em ~/projetos/wifi/VPS.md).
-[ -f "$(dirname "$0")/vps.local" ] && . "$(dirname "$0")/vps.local"
+# Outra VPS: VPS_LOCAL=<arquivo> ./sincronizar.sh (ex.: VPS_LOCAL=vps7.local). Padrão: vps.local.
+LOCAL="${VPS_LOCAL:-$(dirname "$0")/vps.local}"
+[ -f "$LOCAL" ] && . "$LOCAL"
 VPS="${VPS:?defina VPS=root@<ip> em vps.local}"
 CHAVE="${CHAVE:?defina CHAVE=<arquivo da chave ssh> em vps.local}"
 # Na VPS: VPS_HOME (home do dono dos repos) e VPS_USUARIO também podem vir do vps.local.
@@ -29,7 +31,7 @@ REPOS=(inemaccbot inemaccbot-vps-docker promoavatar explicavideos refazvideo rte
 COMUM=(--exclude=node_modules/ --exclude=.git/config --exclude=__pycache__/ --exclude='*.pyc'
        --exclude=edicoes/ --exclude=output/ --exclude=longrun/ --exclude='*.log'
        --exclude='*.bak*' --exclude='*.lock' --exclude=.env
-       --exclude='/vps.local' --max-size=40M)
+       --exclude='/vps.local' --exclude='/*.local' --max-size=40M)
 
 # Gera os catálogos apenas ao aplicar. O ensaio do rsync continua só leitura.
 if [ -z "$SECO" ]; then

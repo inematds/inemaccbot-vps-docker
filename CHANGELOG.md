@@ -3,6 +3,9 @@
 Versionamento `X.XX.YY` (patch incrementa o `YY`; minor incrementa o `XX` e carrega o `YY`; só major zera).
 A versão fica em `VERSION`.
 
+## 1.2.3 — 07/12/2026
+- `sincronizar.sh` leva para outra VPS com `VPS_LOCAL=<arquivo>` (ex.: `vps7.local`); `*.local` fora do git e da cópia.
+
 ## 1.2.2 — 07/12/2026
 - Guia PT/EN/ES: tirados os textos que diziam "tudo pelo Codex" (título, resumo, passos, diagramas, tabela,
   o que precisa, prompt, números, custo); agora "Claude ou Codex", imagem sempre pelo Codex. Os 6 banners
