@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Guide (EN) for the "Factory in a box" kit (Docker deploy of inemaccbot + engines on a VPS, Codex only). Versions: en/ and es/.
+  Guide (EN) for the "Factory in a box" kit (Docker deploy of inemaccbot + engines on a VPS, by Claude or by Codex; image by Codex). Versions: en/ and es/.
   Numbers: section #prova (tests from Dec 2, 2026, inemaccbot-vps README.md).
 -->
 <html lang="en">
@@ -423,7 +423,7 @@
   <p>The kit builds this box in three parts:</p>
   <ul class="tres-j">
     <li><b>the box</b>: all the programs the bot and the engines need, in a package that starts with one command;</li>
-    <li><b>Codex only</b>: every step that used to think through Claude now thinks through Codex, without touching the projects;</li>
+    <li><b>one AI per box</b>: you choose Codex or Claude, and every step starts thinking through it, without touching the projects (the image always comes from Codex);</li>
     <li><b>schedules off</b>: the robots that run on their own stay stopped until you flip the switch.</li>
   </ul>
   <p class="mut">The server stays on; you're the one who turns off.</p>
@@ -558,9 +558,9 @@
       <p class="num">Part 3</p>
       <h3>The AI swap, without touching the project</h3>
       <p class="bom">To use a single subscription, without rewriting the robots.</p>
-      <p>Each INEMA robot says, in a configuration, which AI thinks at each step. The box makes a copy of that configuration with Codex at every step and hands the copy to the robot. On your computer, the original stays the same.</p>
+      <p>Each INEMA robot states, in a configuration, which AI thinks at each step. The box makes a copy of that configuration with the AI chosen for the box (Codex or Claude) and hands the copy to the robot. The image stays with Codex in both cases. On your computer, the original stays the same.</p>
       <p class="analogia"><b>Like in everyday life:</b> the plug adapter on a trip. The device is the same; only the fit to the wall changes.</p>
-      <ul class="chips"><li>7 robots converted</li><li>Claude becomes a warning that fails</li><li>undo by removing the copy</li></ul>
+      <ul class="chips"><li>8 robots converted</li><li>Codex or Claude, one switch</li><li>undo by removing the copy</li></ul>
       <p class="origem">Comes from the "provider per step" pattern that INEMA's robots already use.</p>
       </div>
     </article>
@@ -648,6 +648,26 @@
       </ul>
     </div>
   </div>
+</div></section>
+
+<section id="motor"><div class="wrap">
+  <p class="kicker">Claude or Codex</p>
+  <h2>You choose who thinks in the box</h2>
+  <p class="sub">It's one line in the box's configuration. Everything else (robots, transcription, avatar, publishing) is the same in both. You can have one box of each on the same server.</p>
+  <div class="tabela-wrap">
+    <table class="tabela">
+      <thead><tr><th>What thinks</th><th>Codex box (default)</th><th>Claude box</th></tr></thead>
+      <tbody>
+        <tr><th>Request bot</th><td>Codex</td><td>Claude</td></tr>
+        <tr><th>Scripts, critiques and video review</th><td>Codex</td><td>Claude, with Codex as backup</td></tr>
+        <tr><th>Translation</th><td>Codex</td><td>Claude</td></tr>
+        <tr><th>Images</th><td>Codex</td><td><strong>Codex</strong> (the image generator only exists there)</td></tr>
+        <tr><th>Usage limit</th><td>Codex account, separate</td><td><strong>the same Claude subscription as your computer</strong>: shares the limit</td></tr>
+        <tr><th>Login</th><td>Codex</td><td>Claude (subscription code) and Codex (image only)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="mut">Always through the subscription, never with an API key. Before turning on the schedules in a Claude box, test one request from each robot: the writing style changes along with the AI.</p>
 </div></section>
 
 <section id="sem-placa"><div class="wrap">
@@ -787,7 +807,7 @@ After my OK, install or update the box, test one AI step of each robot through C
   <div class="faq">
     <details><summary>Do I need to code?</summary><p>No. You paste the request and your AI builds the box for your robots. You only say yes.</p></details>
     <details><summary>Does it cost anything?</summary><p>The kit is free and open. The rented server (billed monthly by the provider you choose) and the Codex subscription are yours, like any service you already use.</p></details>
-    <details><summary>Why Codex only?</summary><p>To pay for one subscription only and know exactly who thinks at each step. The swap is through configuration: you can go back to Claude by removing the copy.</p></details>
+    <details><summary>Codex or Claude?</summary><p>You choose per box, with one line in the configuration (<code>CAIXA_MOTOR=codex</code> or <code>claude</code>). Codex uses a separate account; Claude uses the same subscription you use on your computer, so what the box spends comes out of your limit. The image comes from Codex in both cases. You can have one box of each.</p></details>
     <details><summary>Can I turn off my computer today?</summary><p>Not for the whole video yet. The new bot is already live, transcription through Groq and the voices without a graphics card already run on the server, and three test videos came out there with an image in place of the face. Still missing are your HeyGen subscription login on the server (the avatar path is already ready) and a way to download from YouTube. The viral radar bots are also waiting for the publishing queue to reach the server. Once that's done, what's in the box runs without your computer.</p></details>
     <details><summary>Does it work for other robots, besides video?</summary><p>Yes. Any robot that picks its AI through configuration can go into the box the same way.</p></details>
   </div>

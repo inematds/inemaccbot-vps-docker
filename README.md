@@ -1,4 +1,4 @@
-# inemaccbot-vps — inemaccbot + motores de vídeo num Docker na VPS, tudo pelo Codex
+# inemaccbot-vps — inemaccbot + motores de vídeo num Docker na VPS, pelo Claude ou pelo Codex
 
 [English](README.en.md) · [Español](README.es.md)
 
@@ -11,14 +11,16 @@ por cima dos motores sem mudar os repos deles. Mora ao lado do bot: `<projetos>/
 Pedido do Nei (02/12/2026): rodar o **inemaccbot** com **promoavatar**, **explicavideos**,
 **refazvideo**, **rtex**, **radar-viral** e **eventosextremos** num Docker numa VPS, **usando o
 Codex para tudo**. Em 07/12/2026 entrou o **r7ex**, e o padrão da caixa passou a ser **avatar pelos
-créditos da assinatura HeyGen** e **imagens pelo Codex `image_gen`**.
+créditos da assinatura HeyGen** e **imagens pelo Codex `image_gen`**. Na 1.1.0 (07/12/2026) a caixa
+ganhou a chave **`CAIXA_MOTOR=claude|codex`**: um repo só, o "cérebro" escolhido por caixa
+(ver [Motor da caixa](#motor-da-caixa-claude-ou-codex)).
 
 📖 Guia para leigos ("Fábrica numa caixa", PT/EN/ES): https://inematds.github.io/inemaccbot-vps/guia/
 
 [Prompt de instalação para copiar](PROMPT-INSTALACAO.md)
 
 - **Onde:** VPS6 (4 vCPU, 15 GB, sem GPU; IP e chave em `~/projetos/wifi/VPS.md`, fora deste repo público), container `inema-motores`.
-- **IA:** só Codex (assinatura ChatGPT, conta inematds, `~/.codex` do nmaldaner montado).
+- **IA:** `CAIXA_MOTOR=codex` (padrão: tudo pelo Codex, assinatura ChatGPT, `~/.codex` montado) ou `CAIXA_MOTOR=claude` (tudo pelo Claude Code da assinatura, imagem pelo Codex).
   Não há Claude no container: `claude` é um aviso que sai com 127 e diz qual passo trocar.
 - **Código:** os clones ficam na pasta de projetos que você escolher no host. Na caixa, eles
   são montados em `/home/nmaldaner/projetos`, o caminho esperado pelos motores.
@@ -105,7 +107,7 @@ cd ~/projetos/inemaccbot-vps && python3 catalogos-vps.py && docker compose up -d
 
 ## O que roda dentro
 
-| Peça | Como entra | Pelo Codex como |
+| Peça | Como entra | Na caixa Codex (padrão) |
 |---|---|---|
 | inemaccbot | processo principal (`node dist/index.js`) | `MOTOR_PADRAO=codex` (runner `codex exec`) |
 | promoavatar, rtex, r7ex, explicavideo | fluxos do bot (`/promoavatar`, `/rtex`, `/r7ex`, `/explicavideo`) | fases de agente pelo motor do bot; `rtex/producao/ia.yaml` e `r7ex/producao/ia.yaml` convertidos; críticos do explicavideos com `CRITICO_MOTOR=codex` |
@@ -119,6 +121,41 @@ cd ~/projetos/inemaccbot-vps && python3 catalogos-vps.py && docker compose up -d
 A conversão dos `ia.yaml` é feita no boot por `inema-codex-ia` (cópia em
 `~/.local/state/inema-motores/ia/`, apontada por `INEMA_IA_CONFIG_<REPO>_<PASTA>`): os repos
 não mudam e a spark segue com a configuração dela.
+
+## Motor da caixa: Claude ou Codex
+
+Um repo só, uma chave no `.env` da caixa (Nei, 07/12/2026: "faça isso", depois de comparar com dois repos).
+A diferença entre as duas caixas é só o "cérebro"; substitutos, sincronização, x3 e guia são os mesmos.
+
+| | `CAIXA_MOTOR=codex` (padrão) | `CAIXA_MOTOR=claude` |
+|---|---|---|
+| Bot (skills e fases de agente) | Codex | Claude Code |
+| Roteiros, críticos e revisão visual dos motores (`ia.yaml`) | Codex | Claude (nível `EXECUTOR` do `modelos.env`), reserva no Codex |
+| Tradutor (`inema-traduz`) e crítico do explicavideos | Codex | Claude Sonnet 5.5 / Opus 5.5 |
+| Imagem (`image_gen`) e MCP do Metricool | Codex | **Codex** |
+| `claude` no PATH | aviso que falha (`claude-desativado`) | Claude Code de verdade (`claude-real`) |
+| Logins | Codex | Claude (token) **e** Codex (só imagem) |
+| Limite de uso | conta do Codex, separada | **a mesma conta Claude das suas sessões**: o que a caixa gasta sai do seu limite |
+
+Como funciona: o `claude-caixa.sh` ocupa `/usr/local/bin/claude` e escolhe pelo `CAIXA_MOTOR`; o
+entrypoint gera o `ambiente.sh` do motor e roda `inema-codex-ia --motor <motor>`, que reescreve os
+`ia.yaml` de rtex, r7ex, eventos e dos 5 virais (etapa de imagem e de MCP fica sempre no Codex).
+
+Ligar o Claude numa caixa (assinatura; nunca chave de API):
+
+```bash
+cd ~/projetos/inemaccbot-vps
+docker compose build                                                       # imagem com Claude Code + Codex
+docker compose run --rm --no-deps --entrypoint claude-real motores setup-token   # abre o link, devolve o token
+# no .env da caixa: CAIXA_MOTOR=claude e CLAUDE_CODE_OAUTH_TOKEN=<token>
+docker compose up -d && ./diagnostico.sh
+```
+
+Duas caixas, uma de cada motor: `./preparar-clone.sh nova video-claude 8203 8091` numa pasta de projetos
+própria, com `CAIXA_MOTOR=claude` no `.env` dela, e a caixa de sempre com `codex`. Cada uma tem container,
+volumes, logins e token de bot próprios. Antes de ligar horários na caixa Claude, teste uma skill do bot,
+um `/explicavideo` (crítico), a revisão visual do rtex e um roteiro do eventos: o estilo do texto muda
+junto com o motor.
 
 ## Uma caixa, ativação por recurso
 
@@ -303,8 +340,9 @@ Referência: [Autenticação da CLI oficial](https://github.com/heygen-com/heyge
    `/home/nmaldaner/projetos/inemaccbot/.env` na VPS (modelo: `env.bot.exemplo`). Nunca o token
    do bot da spark.
 3. ⚙️ **Subir** (na VPS, pasta `inemaccbot-vps`): crie os `.env` a partir dos exemplos nas
-   instalações novas e rode `docker compose up -d --build`. O entrypoint
-   sobe o Xvfb `:99`, confere o login do Codex, converte os `ia.yaml`, faz `npm ci`/build x86 quando
+   instalações novas, escolha o motor (`CAIXA_MOTOR=codex` ou `claude`; com `claude`, antes o token do
+   passo "Motor da caixa") e rode `docker compose up -d --build`. O entrypoint
+   sobe o Xvfb `:99`, confere os logins do motor, converte os `ia.yaml` para o motor, faz `npm ci`/build x86 quando
    o código mudou, liga o supercronic e roda o bot. Sem token, fica de pé só com os timers.
 4. 🧠 **Login do HeyGen pela assinatura** (uma vez por VPS): a caixa vem em `HEYGEN_VIA=creditos`. Sem este
    passo, todo vídeo com avatar para em "o modo creditos exige login OAuth". Num terminal interativo, na pasta

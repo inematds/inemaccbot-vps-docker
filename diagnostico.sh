@@ -51,6 +51,8 @@ configurado 'Token do Telegram' BOT_TOKEN ../inemaccbot/.env
 configurado 'Lista de chats' ALLOWED_CHAT_IDS ../inemaccbot/.env
 configurado 'Senha do painel' X3_PAINEL_SENHA .env
 configurado 'IDs do avatar' HEYGEN_AVATAR_ID .env
+motor="$(campo .env CAIXA_MOTOR)"; printf 'Motor da caixa: %s (imagem: Codex)\n' "${motor:-codex}"
+if [[ "${motor:-codex}" == claude ]]; then configurado 'Login do Claude (token da assinatura)' CLAUDE_CODE_OAUTH_TOKEN .env; fi
 for item in GROQ_API_KEY HEYGEN_API_KEY ELEVENLABS_API_KEY FISH_AUDIO_API_KEY; do
     configurado "$item" "$item" .env "$projetos/wifi/.env" "$home_caixa/.config/inema/.env" "$home_caixa/.config/inema/openpcbotv2.env"
 done

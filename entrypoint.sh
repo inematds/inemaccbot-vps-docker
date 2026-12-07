@@ -1,5 +1,5 @@
 #!/bin/bash
-# inema-entrypoint — sobe, nesta ordem: tela :99 → ambiente "só Codex" →
+# inema-entrypoint — sobe, nesta ordem: tela :99 → ambiente do motor (CAIXA_MOTOR) →
 # inemaccbot compilado → timers (supercronic) → bot em primeiro plano.
 # Se o bot cair, o container cai e o Docker o reinicia (restart: unless-stopped).
 set -euo pipefail
@@ -8,33 +8,57 @@ BOT="$P/inemaccbot"
 EST="$HOME/.local/state/inema-motores"
 mkdir -p "$EST" "$BOT/state"
 
-echo "[inema-motores] $(date '+%F %T') subindo — motor padrão: ${MOTOR_PADRAO:-codex}"
+MOTOR="${CAIXA_MOTOR:-codex}"
+case "$MOTOR" in claude|codex) ;; *) echo "[inema-motores] CAIXA_MOTOR=$MOTOR inválido: use claude ou codex" >&2; exit 3 ;; esac
+echo "[inema-motores] $(date '+%F %T') subindo — motor da caixa: $MOTOR (imagem: Codex)"
 
 # 1. Tela virtual :99 (estúdio HeyGen e render com Chromium com janela).
 rm -f /tmp/.X99-lock
 Xvfb :99 -screen 0 1920x1080x24 -nolisten tcp >/tmp/xvfb.log 2>&1 &
 
-# 2. Codex logado? Sem login nada funciona: falha alto, com o remédio.
+# 2. Logins. Motor codex: sem Codex nada funciona. Motor claude: sem o Claude nada funciona, e sem o
+#    Codex só as etapas de imagem (e o MCP do Metricool) falham — avisa e segue.
 if ! codex login status >/dev/null 2>&1; then
-  echo "[inema-motores] Codex SEM login em $HOME/.codex. No host: sudo -u nmaldaner codex login --device-auth" >&2
+  if [ "$MOTOR" = codex ]; then
+    echo "[inema-motores] Codex SEM login em $HOME/.codex. No host: sudo -u nmaldaner codex login --device-auth" >&2
+    exit 3
+  fi
+  echo "[inema-motores] AVISO: Codex sem login — imagens (image_gen) vão falhar. No host: sudo -u nmaldaner codex login --device-auth" >&2
+fi
+if [ "$MOTOR" = claude ] && [ -z "${CLAUDE_CODE_OAUTH_TOKEN:-}" ] && [ ! -s "$HOME/.claude/.credentials.json" ]; then
+  echo "[inema-motores] Claude SEM login. Gere o token da assinatura (nunca chave de API):" >&2
+  echo "  docker compose run --rm --no-deps --entrypoint claude-real motores setup-token" >&2
+  echo "  e ponha CLAUDE_CODE_OAUTH_TOKEN=<token> no .env da caixa; depois: docker compose up -d" >&2
   exit 3
 fi
 
-# 3. Ambiente "só Codex": ia.yaml de cada motor convertido + tradutor + críticos.
+# 3. Ambiente do motor: ia.yaml de cada motor convertido + tradutor + críticos.
+#    Também vale para `docker compose exec`: rode `. ~/.local/state/inema-motores/ambiente.sh` antes.
 {
-  echo "# gerado pelo entrypoint em $(date '+%F %T')"
-  echo "export INEMA_TRADUCAO_MOTOR=codex"
-  echo "export INEMA_TRADUCAO_MODELO=${INEMA_TRADUCAO_MODELO:-gpt-6.2-sol}"
-  echo "export CRITICO_MOTOR=codex"
-  echo "export CRITICO_MODELO=${CRITICO_MODELO:-gpt-6.2-sol}"
+  echo "# gerado pelo entrypoint em $(date '+%F %T') — motor da caixa: $MOTOR"
+  echo "export CAIXA_MOTOR=$MOTOR"
+  echo "export MOTOR_PADRAO=$MOTOR"
+  if [ "$MOTOR" = claude ]; then
+    echo "export INEMA_TRADUCAO_MOTOR=claude"
+    echo "export INEMA_TRADUCAO_MODELO=${INEMA_TRADUCAO_MODELO_CLAUDE:-claude-sonnet-5-5}"
+    # a caixa tem uma conta Claude só: o ~/.claude-inematds do modelos.env da spark não existe aqui
+    echo "export INEMA_TRADUCAO_CLAUDE_DIR=$HOME/.claude"
+    echo "export CRITICO_MOTOR=claude"
+    echo "export CRITICO_MODELO=${CRITICO_MODELO_CLAUDE:-claude-opus-5-5}"
+  else
+    echo "export INEMA_TRADUCAO_MOTOR=codex"
+    echo "export INEMA_TRADUCAO_MODELO=${INEMA_TRADUCAO_MODELO:-gpt-6.2-sol}"
+    echo "export CRITICO_MOTOR=codex"
+    echo "export CRITICO_MODELO=${CRITICO_MODELO:-gpt-6.2-sol}"
+  fi
   echo "export DISPLAY=:99"
   echo "export TZ=${TZ:-America/Sao_Paulo}"
-  inema-codex-ia "$P" "$EST/ia" rtex/producao r7ex/producao eventosextremospub/auto \
+  inema-codex-ia --motor "$MOTOR" "$P" "$EST/ia" rtex/producao r7ex/producao eventosextremospub/auto \
     finviral/auto saudeviral/auto advviral/auto futviral/auto contaviral/auto
 } > "$EST/ambiente.sh"
 # shellcheck disable=SC1091
 . "$EST/ambiente.sh"
-echo "[inema-motores] ambiente: $(grep -c '^export INEMA_IA_CONFIG' "$EST/ambiente.sh") motores com ia.yaml em Codex"
+echo "[inema-motores] ambiente: $(grep -c '^export INEMA_IA_CONFIG' "$EST/ambiente.sh") motores com ia.yaml em $MOTOR (imagem e MCP no Codex)"
 
 # 4. Dependências Node x86 (a spark é ARM: node_modules de lá não serve) e build
 #    do inemaccbot — só quando o lock, o Node ou o código mudou.

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Guia (PT) do kit "inemaccbot completo num Docker" (antes "Fábrica numa caixa") (deploy Docker do inemaccbot + motores numa VPS, só Codex). Versões: en/ e es/.
+  Guia (PT) do kit "inemaccbot completo num Docker" (antes "Fábrica numa caixa") (deploy Docker do inemaccbot + motores numa VPS, pelo Claude ou pelo Codex; imagem pelo Codex). Versões: en/ e es/.
   Números: seção #prova (testes de 02/12/2026, README.md do inemaccbot-vps).
 -->
 <html lang="pt-BR">
@@ -423,7 +423,7 @@
   <p>O kit monta essa caixa em três partes:</p>
   <ul class="tres-j">
     <li><b>a caixa</b>: todos os programas que o bot e os motores precisam, num pacote que liga com um comando;</li>
-    <li><b>só o Codex</b>: cada etapa que pensava pelo Claude passa a pensar pelo Codex, sem mexer nos projetos;</li>
+    <li><b>uma IA por caixa</b>: você escolhe Codex ou Claude, e cada etapa passa a pensar por ela, sem mexer nos projetos (a imagem sai sempre do Codex);</li>
     <li><b>os horários desligados</b>: os robôs que rodam sozinhos ficam parados até você virar a chave.</li>
   </ul>
   <p class="mut">O servidor fica ligado; quem desliga é você.</p>
@@ -558,9 +558,9 @@
       <p class="num">Parte 3</p>
       <h3>A troca da IA, sem mexer no projeto</h3>
       <p class="bom">Para usar uma assinatura só, sem reescrever os robôs.</p>
-      <p>Cada robô da INEMA diz, numa configuração, qual IA pensa em cada etapa. A caixa faz uma cópia dessa configuração com o Codex em todas as etapas e entrega a cópia ao robô. No seu computador, o original continua igual.</p>
+      <p>Cada robô da INEMA diz, numa configuração, qual IA pensa em cada etapa. A caixa faz uma cópia dessa configuração com a IA escolhida para a caixa (Codex ou Claude) e entrega a cópia ao robô. A imagem fica no Codex nos dois casos. No seu computador, o original continua igual.</p>
       <p class="analogia"><b>Como no dia a dia:</b> o adaptador de tomada na viagem. O aparelho é o mesmo; só o encaixe na parede muda.</p>
-      <ul class="chips"><li>7 robôs convertidos</li><li>Claude vira aviso que falha</li><li>volta atrás tirando a cópia</li></ul>
+      <ul class="chips"><li>8 robôs convertidos</li><li>Codex ou Claude, uma chave</li><li>volta atrás tirando a cópia</li></ul>
       <p class="origem">Vem do padrão "provedor por etapa" que os robôs da INEMA já usam.</p>
       </div>
     </article>
@@ -648,6 +648,26 @@
       </ul>
     </div>
   </div>
+</div></section>
+
+<section id="motor"><div class="wrap">
+  <p class="kicker">Claude ou Codex</p>
+  <h2>Você escolhe quem pensa na caixa</h2>
+  <p class="sub">É uma linha na configuração da caixa. O resto (robôs, transcrição, avatar, publicação) é igual nos dois. Dá para ter uma caixa de cada no mesmo servidor.</p>
+  <div class="tabela-wrap">
+    <table class="tabela">
+      <thead><tr><th>O que pensa</th><th>Caixa Codex (padrão)</th><th>Caixa Claude</th></tr></thead>
+      <tbody>
+        <tr><th>Bot de pedidos</th><td>Codex</td><td>Claude</td></tr>
+        <tr><th>Roteiros, críticas e revisão dos vídeos</th><td>Codex</td><td>Claude, com o Codex de reserva</td></tr>
+        <tr><th>Tradução</th><td>Codex</td><td>Claude</td></tr>
+        <tr><th>Imagens</th><td>Codex</td><td><strong>Codex</strong> (o gerador de imagem só existe nele)</td></tr>
+        <tr><th>Limite de uso</th><td>conta do Codex, separada</td><td><strong>a mesma assinatura Claude do seu computador</strong>: divide o limite</td></tr>
+        <tr><th>Login</th><td>Codex</td><td>Claude (código da assinatura) e Codex (só imagem)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="mut">Sempre pela assinatura, nunca por chave de API. Antes de ligar os horários numa caixa Claude, teste um pedido de cada robô: o jeito de escrever muda junto com a IA.</p>
 </div></section>
 
 <section id="sem-placa"><div class="wrap">
@@ -787,7 +807,7 @@ Depois do meu OK, instale ou atualize a caixa, teste uma etapa de IA de cada rob
   <div class="faq">
     <details><summary>Preciso programar?</summary><p>Não. Você cola o pedido e a sua IA monta a caixa para os seus robôs. Você só diz sim.</p></details>
     <details><summary>Custa alguma coisa?</summary><p>O kit é grátis e aberto. O servidor alugado (cobrado por mês pelo provedor que você escolher) e a assinatura do Codex são seus, como qualquer serviço que você já usa.</p></details>
-    <details><summary>Por que só o Codex?</summary><p>Para pagar uma assinatura só e saber exatamente quem pensa em cada etapa. A troca é por configuração: dá para voltar ao Claude tirando a cópia.</p></details>
+    <details><summary>Codex ou Claude?</summary><p>Você escolhe por caixa, com uma linha na configuração (<code>CAIXA_MOTOR=codex</code> ou <code>claude</code>). O Codex usa uma conta separada; o Claude usa a mesma assinatura que você usa no seu computador, então o que a caixa gasta sai do seu limite. A imagem sai do Codex nos dois casos. Dá para ter uma caixa de cada.</p></details>
     <details><summary>Já dá para desligar o computador hoje?</summary><p>Ainda não para o vídeo inteiro. O bot novo já está no ar, a transcrição pelo Groq e as vozes sem placa de vídeo já rodam no servidor, e três vídeos de teste saíram lá com uma imagem no lugar do rosto. Faltam o seu login da assinatura do HeyGen no servidor (o caminho do avatar já está pronto) e um caminho para o download do YouTube. Os robôs do radar viral também esperam a fila de publicação chegar ao servidor. Quando isso sair, o que está na caixa roda sem o seu computador.</p></details>
     <details><summary>Serve para outros robôs, além de vídeo?</summary><p>Sim. Qualquer robô que escolha a IA por configuração pode ir para a caixa do mesmo jeito.</p></details>
   </div>

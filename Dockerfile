@@ -1,16 +1,18 @@
-# inema-motores — inemaccbot + motores de vídeo num container só, tudo pelo Codex.
+# inema-motores — inemaccbot + motores de vídeo num container só, pelo Claude ou pelo Codex (CAIXA_MOTOR).
 #
 # O código NÃO entra na imagem. Os repos do host são montados em
 # /home/nmaldaner/projetos, o caminho esperado pelos motores. A imagem só
 # traz as ferramentas: Node 22, Python, ffmpeg, Xvfb, Chromium do Playwright,
-# Codex CLI e o supercronic (os timers). Claude Code NÃO existe aqui: o
-# `claude` do PATH é um aviso que falha (claude-desativado).
+# Codex CLI, o Claude Code e o supercronic (os timers). O `claude` do PATH é o
+# claude-caixa.sh: Claude Code real com CAIXA_MOTOR=claude, aviso que falha com codex.
+# A imagem sempre sai do Codex (image_gen), nos dois motores.
 # Debian 13: coreutils 9.7 (os scripts usam `cp --update=none`, que o 9.1 do Debian 12 recusa).
 FROM node:22-trixie
 
 ARG UID=1001
 ARG GID=1001
 ARG CODEX_VERSAO=0.172.0
+ARG CLAUDE_VERSAO=2.1.337
 ARG PLAYWRIGHT_VERSAO=1.57.0
 ARG SUPERCRONIC_VERSAO=v0.2.33
 
@@ -35,6 +37,11 @@ RUN pip3 install --no-cache-dir --break-system-packages edge-tts kokoro-onnx sou
 
 # Codex CLI (assinatura ChatGPT; o login vem do ~/.codex montado).
 RUN npm install -g @openai/codex@${CODEX_VERSAO} && codex --version
+
+# Claude Code (assinatura; login por CLAUDE_CODE_OAUTH_TOKEN do `claude setup-token`, nunca chave de API).
+# O binário de verdade vira claude-real; /usr/local/bin/claude é o claude-caixa.sh (escolhe pelo CAIXA_MOTOR).
+RUN npm install -g @anthropic-ai/claude-code@${CLAUDE_VERSAO} \
+    && mv /usr/local/bin/claude /usr/local/bin/claude-real && claude-real --version
 
 # CLI oficial com OAuth. O login fica em um volume separado de cada instalação.
 RUN set -eu; arch=$(dpkg --print-architecture); \
@@ -74,14 +81,15 @@ RUN npx -y playwright@${PLAYWRIGHT_VERSAO} install chromium \
     # ~/.config/yt-pubx, e sem a pasta na imagem o Docker a cria como root. Aí o
     # Chromium com janela (estúdio HeyGen) não grava ~/.config/chromium e morre
     # com SIGTRAP no crashpad (02/12/2026). O headless não sente.
-    && mkdir -p ~/.npm-global/bin ~/.local/bin ~/.local/state ~/.cache ~/.config ~/.config/yt-pub-x3 \
+    && mkdir -p ~/.npm-global/bin ~/.local/bin ~/.local/state ~/.cache ~/.config ~/.config/yt-pub-x3 ~/.claude \
     && mkdir -m 700 ~/.heygen \
     && ln -s /usr/local/bin/codex ~/.npm-global/bin/codex \
     && ln -s /usr/local/bin/claude ~/.local/bin/claude \
     && ln -s /usr/local/bin/claude ~/.npm-global/bin/claude
 USER root
 
-COPY claude-desativado /usr/local/bin/claude
+COPY claude-caixa.sh /usr/local/bin/claude
+COPY claude-desativado /usr/local/bin/claude-desativado
 COPY systemd-run.sh /usr/local/bin/systemd-run
 COPY entrypoint.sh /usr/local/bin/inema-entrypoint
 COPY timer.sh /usr/local/bin/inema-timer
@@ -90,7 +98,7 @@ COPY crontab /etc/inema-motores/crontab
 COPY voz.py /usr/local/bin/inema-voz
 COPY instalar-kokoro.sh /usr/local/bin/inema-kokoro
 COPY whisper-groq.py /usr/local/bin/inema-whisper-groq
-RUN chmod +x /usr/local/bin/claude /usr/local/bin/systemd-run /usr/local/bin/inema-entrypoint /usr/local/bin/inema-timer /usr/local/bin/inema-codex-ia /usr/local/bin/inema-voz /usr/local/bin/inema-kokoro /usr/local/bin/inema-whisper-groq
+RUN chmod +x /usr/local/bin/claude /usr/local/bin/claude-desativado /usr/local/bin/systemd-run /usr/local/bin/inema-entrypoint /usr/local/bin/inema-timer /usr/local/bin/inema-codex-ia /usr/local/bin/inema-voz /usr/local/bin/inema-kokoro /usr/local/bin/inema-whisper-groq
 ARG KOKORO_PREINSTALADO=0
 RUN if [ "$KOKORO_PREINSTALADO" = 1 ]; then KOKORO_DIR=/opt/kokoro inema-kokoro; fi
 

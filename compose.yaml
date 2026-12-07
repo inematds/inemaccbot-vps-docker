@@ -1,4 +1,4 @@
-# inema-motores na VPS6 — inemaccbot + motores pelo Codex.
+# inema-motores na VPS — inemaccbot + motores pelo Claude ou pelo Codex (CAIXA_MOTOR); imagem sempre pelo Codex.
 # Subir:   docker compose up -d --build      (nesta pasta, no host)
 # Log:     docker compose logs -f
 # Entrar:  docker compose exec motores bash
@@ -35,7 +35,10 @@ services:
     env_file:
       - .env
     environment:
-      MOTOR_PADRAO: codex
+      # Motor da caixa (Nei, 07/12/2026: "um repo, Claude ou Codex"): claude ou codex. A imagem sai do Codex nos dois.
+      # claude = bot, roteiros, críticos e tradução pelo Claude Code (assinatura: CLAUDE_CODE_OAUTH_TOKEN no .env).
+      CAIXA_MOTOR: ${CAIXA_MOTOR:-codex}
+      MOTOR_PADRAO: ${CAIXA_MOTOR:-codex}
       CODEX_BIN: /usr/local/bin/codex
       CLAUDE_BIN: /usr/local/bin/claude
       TZ: America/Sao_Paulo

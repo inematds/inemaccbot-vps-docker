@@ -3,6 +3,14 @@
 Versionamento `X.XX.YY` (patch incrementa o `YY`; minor incrementa o `XX` e carrega o `YY`; só major zera).
 A versão fica em `VERSION`.
 
+## 1.1.0 — 07/12/2026
+- **Motor da caixa: `CAIXA_MOTOR=claude|codex`** (Nei: um repo só em vez de dois). `codex` segue o padrão.
+  `claude` põe bot, roteiros, críticos, revisão visual e tradução no Claude Code da assinatura
+  (`CLAUDE_CODE_OAUTH_TOKEN` do `claude setup-token`); imagem e MCP do Metricool ficam no Codex.
+- Imagem Docker com Claude Code 2.1.337 (`claude-real`) e o `claude-caixa.sh` em `/usr/local/bin/claude`.
+- `inema-codex-ia --motor claude|codex`: as 16 conversões (8 motores × 2) validadas pelo `carregar()` de cada motor.
+- Entrypoint confere os logins do motor; `diagnostico.sh` mostra o motor; `modelos.env.exemplo` com os níveis `INEMA_CLAUDE_*`.
+
 ## 1.0.0 — 07/12/2026
 - Repo próprio do pacote Docker da VPS, que morava em `inemaccbot/deploy/docker` (inemaccbot 0.38.15).
   Mora em `<projetos>/inemaccbot-vps`, ao lado do bot; o `preparar-clone.sh` clona o `inemaccbot` se faltar.
