@@ -1,0 +1,133 @@
+# inema-motores na VPS6 — inemaccbot + motores pelo Codex.
+# Subir:   docker compose up -d --build      (nesta pasta, no host)
+# Log:     docker compose logs -f
+# Entrar:  docker compose exec motores bash
+#
+# O bot fala com o Telegram por saída (long polling). Portas, só em 127.0.0.1 e expostas para a
+# tailnet pelo `tailscale serve` do host: 8202 (vídeos prontos) e 8090 (painel do yt-pub-x3).
+# Convive com OpenBot, Nod e open-webui: teto de memória e CPU abaixo.
+name: ${INEMA_INSTANCIA:-inema-motores}
+
+services:
+  motores:
+    build:
+      context: .
+      args:
+        UID: "${INEMA_UID:-1001}"
+        GID: "${INEMA_GID:-1001}"
+        KOKORO_PREINSTALADO: "${KOKORO_PREINSTALADO:-0}"
+    image: ${INEMA_INSTANCIA:-inema-motores}:latest
+    container_name: ${INEMA_INSTANCIA:-inema-motores}
+    # O painel do x3 só aceita o Host com o nome da máquina: use o nome curto da tailnet (X3_PAINEL_HOST no .env).
+    hostname: ${X3_PAINEL_HOST:-${INEMA_INSTANCIA:-inema-motores}}
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 120s
+    mem_limit: ${MOTORES_MEMORIA:-8g}
+    cpus: ${MOTORES_CPUS:-3.0}
+    shm_size: ${MOTORES_SHM:-1g}
+    security_opt:
+      - no-new-privileges:true
+    # Só no loopback do host; quem expõe é a Tailscale (tailscale serve --tcp 8202).
+    ports:
+      - "127.0.0.1:${INEMA_PORTA_VIDEOS:-8202}:8202"
+      - "127.0.0.1:${INEMA_PORTA_X3:-8090}:8090"
+    env_file:
+      - .env
+    environment:
+      MOTOR_PADRAO: codex
+      CODEX_BIN: /usr/local/bin/codex
+      CLAUDE_BIN: /usr/local/bin/claude
+      TZ: America/Sao_Paulo
+      # Um Chrome só para o perfil do HeyGen (bot usa Playwright 1.57, rtex 1.64): Chrome velho
+      # abrindo perfil que o novo já abriu cai com SIGTRAP (ver scripts/heygen-perfil.mjs).
+      HEYGEN_CHROME: /home/nmaldaner/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome
+      # O wrapper escolhe entre o Estúdio, a API pré-paga e a assinatura OAuth.
+      # Avatar e voz: HEYGEN_AVATAR_ID / HEYGEN_VOICE_ID no .env desta pasta.
+      # Padrão = créditos da assinatura pela CLI OAuth (Nei, 07/12/2026); api/estudio/imagem seguem como opção.
+      HEYGEN_VIA: ${HEYGEN_VIA:-creditos}
+      # Fluxos com fase de avatar opcional (promoavatar): sem "| api/estudio/navega", entra a de créditos.
+      AVATAR_ROTA_PADRAO: ${AVATAR_ROTA_PADRAO:-creditos}
+      HEYGEN_CONFIG_DIR: /home/nmaldaner/.heygen
+      HEYGEN_ENGINE: ${HEYGEN_ENGINE:-avatar_iii}
+      HEYGEN_AVATAR_ID: ${HEYGEN_AVATAR_ID:-}
+      HEYGEN_VOICE_ID: ${HEYGEN_VOICE_ID:-}
+      # Voz sem GPU (inema-voz): ordem de tentativa e vozes fixas das reservas.
+      VOZ_ATIVA: ${VOZ_ATIVA:-1}
+      VOZ_MOTORES: ${VOZ_MOTORES:-elevenlabs,edge}
+      EDGE_VOZ: ${EDGE_VOZ:-pt-BR-AntonioNeural}
+      KOKORO_VOZ: ${KOKORO_VOZ:-pm_alex}
+      # HEYGEN_VIA=imagem (Nei, 03/12/2026): sem HeyGen, imagem parada + voz do inema-voz no lugar do avatar.
+      AVATAR_IMAGEM_VOZ: ${AVATAR_IMAGEM_VOZ:-edge}
+      AVATAR_IMAGEM: ${AVATAR_IMAGEM:-}
+      # Transcrição sem GPU: Groq turbo na porta do Whisper residente (7871). Whisper local na VPS: descartado (Nei, 07/12/2026, memória).
+      WHISPER_GROQ: ${WHISPER_GROQ:-1}
+      # explicavideos (e o refazvideo, que renderiza nele): transcrição pela 7871 no lugar do whisper-local do config.
+      EXPLICA_TRANSCRITOR: ${EXPLICA_TRANSCRITOR:-residente}
+      # yt-pub-x3 (Nei, 04/12/2026: "deveria ter entrado junto com os motores"): hub + painel 8090 no container,
+      # banco próprio. Sem canal em canais/ e sem X3_PUBLICAR=1 tudo é simulação, e o bot segue entregando
+      # como antes (resolverEntradaX3 só usa o x3 quando o canal existe lá). X3=0 não sobe nada.
+      # X3_PAINEL_SENHA (16+ caracteres) e X3_PAINEL_REDES ficam no .env desta pasta, fora do git.
+      X3: ${X3:-1}
+      X3_PUBLICAR: ${X3_PUBLICAR:-0}
+    volumes:
+      # O container mantém o caminho esperado pelos motores. O host pode usar outra pasta.
+      - "${INEMA_PROJETOS_HOST:-..}:/home/nmaldaner/projetos"
+      # Catálogo do bot só com os repos que existem aqui (gerado pelo sincronizar.sh).
+      - type: bind
+        source: ./fluxos.vps.json
+        target: /home/nmaldaner/projetos/inemaccbot/config/fluxos.json
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./skills.vps.json
+        target: /home/nmaldaner/projetos/inemaccbot/config/skills.json
+        read_only: true
+        bind:
+          create_host_path: false
+      # Login do Codex (conta inematds). Leitura e escrita: o token se renova sozinho.
+      - "${INEMA_HOME_HOST:-/home/nmaldaner}/.codex:/home/nmaldaner/.codex"
+      # Chaves e modelos (somente leitura). O wifi/.env do host é link para cá.
+      - "${INEMA_HOME_HOST:-/home/nmaldaner}/.config/inema:/home/nmaldaner/.config/inema:ro"
+      - "${INEMA_HOME_HOST:-/home/nmaldaner}/.config/yt-pubx:/home/nmaldaner/.config/yt-pubx:ro"
+      # Logins do YouTube por canal do x3 (o painel grava ao autenticar): leitura e escrita.
+      - "${INEMA_HOME_HOST:-/home/nmaldaner}/.config/yt-pub-x3:/home/nmaldaner/.config/yt-pub-x3"
+      # Motor compartilhado do reel (promoavatar/montar-reel.py usa ~/.claude/skills/reel-edita-inema; cópia da spark).
+      - "${INEMA_HOME_HOST:-/home/nmaldaner}/.claude/skills:/home/nmaldaner/.claude/skills:ro"
+      # Perfil do Chromium do estúdio HeyGen (login do Nei).
+      - "${INEMA_HOME_HOST:-/home/nmaldaner}/.cache/inemaccbot:/home/nmaldaner/.cache/inemaccbot"
+      - heygen_oauth:/home/nmaldaner/.heygen
+      # Avatar pela API: o mesmo arquivo por cima dos dois estúdios (os repos não mudam).
+      - ./heygen-api.mjs:/home/nmaldaner/projetos/explicavideos/engine/heygen-studio.mjs:ro
+      - ./heygen-api.mjs:/home/nmaldaner/projetos/rtex/heygen/heygen-studio.mjs:ro
+      - "${INEMA_PROJETOS_HOST:-..}/explicavideos/engine/heygen-studio.mjs:/home/nmaldaner/projetos/explicavideos/engine/heygen-studio.original-vps.mjs:ro"
+      - "${INEMA_PROJETOS_HOST:-..}/rtex/heygen/heygen-studio.mjs:/home/nmaldaner/projetos/rtex/heygen/heygen-studio.original-vps.mjs:ro"
+      - ./heygen-creditos.mjs:/home/nmaldaner/projetos/explicavideos/engine/heygen-creditos.mjs:ro
+      - ./heygen-creditos.mjs:/home/nmaldaner/projetos/rtex/heygen/heygen-creditos.mjs:ro
+      # Imagens pelo Codex image_gen (Nei, 07/12/2026), no lugar do inemaimg local que a VPS não tem.
+      - ./gen-imagem-codex.py:/home/nmaldaner/projetos/promoavatar/scripts/gen-imagem.py:ro
+      - ./gen-imagem-codex.py:/home/nmaldaner/.claude/skills/reel-edita-inema/scripts/gen-imagem.py:ro
+      # inemavox sem inemavox (28 GB, GPU): os dois comandos que o refazvideo chama, com a mesma linha de comando.
+      # Baixar = yt-dlp; transcrever = Whisper residente 7871. Nei, 07/12/2026: "mesmo recurso dos outros motores".
+      - ./baixar-vps.py:/home/nmaldaner/projetos/inemavox/baixar_v1.py:ro
+      - ./transcrever-vps.py:/home/nmaldaner/projetos/inemavox/transcrever_v1.py:ro
+      # r7ex: mesmo esquema do rtex (o r7ex.py procura heygen/heygen-studio.mjs e heygen-estudio-baixar.mjs).
+      - ./heygen-api.mjs:/home/nmaldaner/projetos/r7ex/heygen/heygen-studio.mjs:ro
+      - "${INEMA_PROJETOS_HOST:-..}/r7ex/heygen/heygen-studio.mjs:/home/nmaldaner/projetos/r7ex/heygen/heygen-studio.original-vps.mjs:ro"
+      - ./heygen-creditos.mjs:/home/nmaldaner/projetos/r7ex/heygen/heygen-creditos.mjs:ro
+      - ./heygen-baixar-vps.mjs:/home/nmaldaner/projetos/r7ex/heygen/heygen-estudio-baixar.mjs:ro
+      # Download local, por OAuth ou por consulta da API conforme a rota.
+      - ./heygen-baixar-vps.mjs:/home/nmaldaner/projetos/explicavideos/engine/heygen-estudio-baixar.mjs:ro
+      - ./heygen-baixar-vps.mjs:/home/nmaldaner/projetos/rtex/heygen/heygen-estudio-baixar.mjs:ro
+      # Estado do container (travas, ia.yaml convertidos, cota) sobrevive a rebuild.
+      - estado:/home/nmaldaner/.local/state
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
+
+volumes:
+  estado:
+  heygen_oauth:

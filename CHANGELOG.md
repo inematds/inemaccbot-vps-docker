@@ -1,0 +1,16 @@
+# CHANGELOG
+
+Versionamento `X.XX.YY` (patch incrementa o `YY`; minor incrementa o `XX` e carrega o `YY`; só major zera).
+A versão fica em `VERSION`.
+
+## 1.0.0 — 07/12/2026
+- Repo próprio do pacote Docker da VPS, que morava em `inemaccbot/deploy/docker` (inemaccbot 0.38.15).
+  Mora em `<projetos>/inemaccbot-vps`, ao lado do bot; o `preparar-clone.sh` clona o `inemaccbot` se faltar.
+  Mesmo nome de projeto Compose (`inema-motores`): volumes e logins continuam ao migrar.
+- refazvideo com os recursos dos outros motores: `baixar-vps.py` e `transcrever-vps.py` entram por bind-mount
+  sobre `inemavox/baixar_v1.py` e `transcrever_v1.py` (mesma linha de comando; yt-dlp e Whisper residente 7871).
+- explicavideos (e o render do refazvideo) pela 7871: `EXPLICA_TRANSCRITOR=residente` (explicavideos 2.41.18).
+- 7871: `lang: "auto"` detecta o idioma (referência em inglês), `prompt` com nomes próprios, áudio acima de 20 MB
+  recodificado em mono 16 kHz 32 kbps antes do Groq.
+- `sincronizar.sh` leva a `biblioteca-sons` (trilhas e efeitos do som viral) e o próprio pacote.
+- Whisper local em CPU avaliado e descartado (Nei, 07/12/2026: memória demais para a VPS).
