@@ -192,6 +192,8 @@ bot a partir de `env.bot.exemplo`. Ajuste os caminhos e a lista de chats. Preser
 existentes em atualizações. Para uma VPS de 2 GB e 1 CPU, use, por exemplo, `MOTORES_MEMORIA=1400m`,
 `MOTORES_CPUS=1.0` e `MOTORES_SHM=256m`.
 
+Se copiar o `env.bot.exemplo` à mão, troque `/home/inema` pelo mesmo caminho de `INEMA_HOME_CAIXA`: o bot e a caixa precisam enxergar os repos no mesmo lugar (o `./diagnostico.sh` avisa).
+
 O Dockerfile é o mesmo em todas as VPS. O exemplo começa com o avatar na rota da assinatura
 (`HEYGEN_VIA=creditos`, que só gera depois do login OAuth) e com voz, Groq, x3, horários e
 publicação desligados. Depois de editar o `.env` do Docker,

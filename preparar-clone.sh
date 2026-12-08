@@ -113,7 +113,9 @@ if [[ "$modo" == nova ]]; then
             "$nome" "$home_caixa" "${fixo:-/home/inema}" "$(id -u)" "$(id -g)"
         printf 'INEMA_PORTA_VIDEOS=%s\nINEMA_PORTA_X3=%s\n' "$videos" "$painel"
     } > "$pasta/.env"
-    sed 's|^PUBLICO_URLS=.*|PUBLICO_URLS=|' "$pasta/env.bot.exemplo" > "$bot/.env"
+    # Os caminhos do bot seguem o home de dentro da caixa (o mesmo INEMA_HOME_CAIXA gravado acima).
+    sed -e 's|^PUBLICO_URLS=.*|PUBLICO_URLS=|' -e "s|/home/inema/|${fixo:-/home/inema}/|g" \
+        "$pasta/env.bot.exemplo" > "$bot/.env"
 fi
 
 if [[ ! -f "$projetos/radar-viral/radar.py" ]]; then

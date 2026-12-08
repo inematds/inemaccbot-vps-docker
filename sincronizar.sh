@@ -68,6 +68,8 @@ echo "== modelos.env"
 rsync -az $SECO -e "$SSH" "$HOME/.config/inema/modelos.env" "$VPS:$VPS_HOME/.config/inema/modelos.env"
 
 if [ -z "$SECO" ]; then
+  # Alvos do bind-mount do inemavox (baixar-vps.py/transcrever-vps.py): sem o arquivo, o Docker cria como root.
+  $SSH "$VPS" "mkdir -p $DEST/inemavox && touch $DEST/inemavox/baixar_v1.py $DEST/inemavox/transcrever_v1.py"
   $SSH "$VPS" "chown -R $VPS_USUARIO:$VPS_USUARIO $DEST $VPS_HOME/.config/inema"
   echo "pronto. Na VPS: cd $DEST/inemaccbot-vps-docker && docker compose up -d --build"
 else

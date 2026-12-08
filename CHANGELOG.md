@@ -3,6 +3,13 @@
 Versionamento `X.XX.YY` (patch incrementa o `YY`; minor incrementa o `XX` e carrega o `YY`; só major zera).
 A versão fica em `VERSION`.
 
+## 1.2.4 — 07/12/2026
+- **Instalação nova:** o `.env` do bot gerado pelo `preparar-clone.sh nova` segue o mesmo home de dentro da caixa
+  (`INEMA_HOME_CAIXA`); antes ficava em `/home/inema` mesmo quando a caixa usava outro home. Testado numa pasta de
+  rascunho: caixa e bot com o mesmo caminho, `docker compose config` resolve os valores. `diagnostico.sh` avisa se o
+  `PROJETOS_DIR` do bot não bate com a caixa; README explica para quem copia à mão.
+- `sincronizar.sh` cria os arquivos-alvo do inemavox antes do `chown` (sem eles o Docker cria como root).
+
 ## 1.2.3 — 07/12/2026
 - `sincronizar.sh` leva para outra VPS com `VPS_LOCAL=<arquivo>` (ex.: `vps7.local`); `*.local` fora do git e da cópia.
 

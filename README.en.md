@@ -192,6 +192,8 @@ On a new installation, create the Docker `.env` from `env.exemplo` and the bot's
 files on updates. For a VPS with 2 GB and 1 CPU, use, for example, `MOTORES_MEMORIA=1400m`,
 `MOTORES_CPUS=1.0` and `MOTORES_SHM=256m`.
 
+If you copy `env.bot.exemplo` by hand, replace `/home/inema` with the same path as `INEMA_HOME_CAIXA`: the bot and the box must see the repos in the same place (`./diagnostico.sh` warns).
+
 The Dockerfile is the same on every VPS. The example starts with the avatar on the subscription route
 (`HEYGEN_VIA=creditos`, which only generates after the OAuth login) and with voice, Groq, x3, schedules and
 publishing turned off. After editing the Docker `.env`,

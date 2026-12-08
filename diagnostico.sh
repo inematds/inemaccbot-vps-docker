@@ -56,6 +56,10 @@ fixo="$(for r in inemaccbot explicavideos refazvideo rtex r7ex eventosextremospu
     [[ -d "$projetos/$r/.git" ]] && git -C "$projetos/$r" grep -ohE '/home/[A-Za-z0-9_.-]+/projetos' -- ':!*.md' ':!*.html' ':!*.json' ':!*.jsonl' ':!*.txt' 2>/dev/null || true
   done | sed 's|/projetos$||' | sort | uniq -c | sort -rn | awk 'NR==1{print $2}')"
 printf 'Home dentro da caixa: %s\n' "$caixa_home"
+bot_proj="$(campo ../inemaccbot/.env PROJETOS_DIR)"
+if [[ -n "$bot_proj" && "$bot_proj" != "$caixa_home/projetos" ]]; then
+  printf 'AVISO: o .env do bot usa PROJETOS_DIR=%s, mas a caixa monta os repos em %s/projetos; troque os caminhos do .env do bot para o mesmo home.\n' "$bot_proj" "$caixa_home"
+fi
 if [[ -n "$fixo" && "$fixo" != "$caixa_home" ]]; then
   printf 'AVISO: os motores trazem %s fixo no código; ponha INEMA_HOME_CAIXA=%s no .env e reconstrua (docker compose up -d --build).\n' "$fixo" "$fixo"
 fi
