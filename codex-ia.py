@@ -86,6 +86,21 @@ def claudizar(d, env=None):
     return d
 
 
+def ajustar_caminhos(no):
+    """Caminho que não existe nesta caixa: as chaves vêm de ~/.config/inema/.env e a conta do Codex é a única da caixa."""
+    if isinstance(no, dict):
+        if no.get('arquivo_chaves') and not Path(no['arquivo_chaves']).expanduser().exists():
+            no['arquivo_chaves'] = str(Path.home() / '.config/inema/.env')
+        if no.get('codex_home') and not Path(no['codex_home']).expanduser().is_dir():
+            no.pop('codex_home')
+        for v in no.values():
+            ajustar_caminhos(v)
+    elif isinstance(no, list):
+        for v in no:
+            ajustar_caminhos(v)
+    return no
+
+
 def main(argv):
     motor = 'codex'
     if len(argv) > 2 and argv[1] == '--motor':
@@ -102,7 +117,7 @@ def main(argv):
         if not origem.exists():
             print(f'# {alvo}: sem ia.yaml, pulado', file=sys.stderr)
             continue
-        d = converter(yaml.safe_load(origem.read_text()))
+        d = ajustar_caminhos(converter(yaml.safe_load(origem.read_text())))
         repo, pasta = Path(alvo).parts[0], Path(alvo).parts[-1]
         destino = saida / f'{repo}-{pasta}.yaml'
         destino.write_text(f'# GERADO por inema-codex-ia --motor {motor} a partir de {origem} — não editar\n'

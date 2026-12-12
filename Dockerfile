@@ -36,7 +36,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 RUN pip3 install --no-cache-dir --break-system-packages yt-dlp
 
 # Motores de voz na mesma imagem. O modelo do Kokoro pode vir na imagem ou ser baixado depois.
-RUN pip3 install --no-cache-dir --break-system-packages edge-tts kokoro-onnx soundfile
+RUN pip3 install --no-cache-dir --break-system-packages edge-tts kokoro-onnx soundfile scipy
 
 # Codex CLI (assinatura ChatGPT; o login vem do ~/.codex montado).
 RUN npm install -g @openai/codex@${CODEX_VERSAO} && codex --version
@@ -102,7 +102,14 @@ COPY crontab /etc/inema-motores/crontab
 COPY voz.py /usr/local/bin/inema-voz
 COPY instalar-kokoro.sh /usr/local/bin/inema-kokoro
 COPY whisper-groq.py /usr/local/bin/inema-whisper-groq
-RUN chmod +x /usr/local/bin/claude /usr/local/bin/claude-desativado /usr/local/bin/systemd-run /usr/local/bin/inema-entrypoint /usr/local/bin/inema-timer /usr/local/bin/inema-codex-ia /usr/local/bin/inema-voz /usr/local/bin/inema-kokoro /usr/local/bin/inema-whisper-groq
+COPY vaga.sh /usr/local/bin/inema-vaga
+COPY efeitos.py /usr/local/bin/inema-efeitos
+# nomes fixos para os navegadores: a pasta muda com a versão e com o processador (usados pelo compose.nova.yaml)
+RUN set -eu; n="$HOME_CAIXA/.cache/ms-playwright"; \
+    ln -s "$(ls -d "$n"/chromium_headless_shell-*/*/*headless*shell | sort -V | tail -1)" /usr/local/bin/chrome-headless-shell; \
+    ln -s "$(ls -d "$n"/chromium-*/*/chrome | sort -V | tail -1)" /usr/local/bin/navegador-janela; \
+    chrome-headless-shell --version; navegador-janela --version
+RUN chmod +x /usr/local/bin/inema-vaga /usr/local/bin/inema-efeitos /usr/local/bin/claude /usr/local/bin/claude-desativado /usr/local/bin/systemd-run /usr/local/bin/inema-entrypoint /usr/local/bin/inema-timer /usr/local/bin/inema-codex-ia /usr/local/bin/inema-voz /usr/local/bin/inema-kokoro /usr/local/bin/inema-whisper-groq
 ARG KOKORO_PREINSTALADO=0
 RUN if [ "$KOKORO_PREINSTALADO" = 1 ]; then KOKORO_DIR=/opt/kokoro inema-kokoro; fi
 

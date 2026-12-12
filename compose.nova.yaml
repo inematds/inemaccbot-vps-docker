@@ -1,0 +1,25 @@
+# Complemento do compose.yaml para a instalação feita só com os clones públicos (./preparar-clone.sh nova).
+# Entra pela linha COMPOSE_FILE=compose.yaml:compose.nova.yaml do .env. Sem essa linha, nada daqui vale:
+# a caixa abastecida pelo sincronizar.sh traz os scripts próprios e segue como está.
+services:
+  motores:
+    environment:
+      # fila de passo pesado, um por vez (bot, explicavideos, rtex, r7ex, nichos)
+      GPU_FILA: /usr/local/bin/inema-vaga
+      R7X_GPU_FILA: /usr/local/bin/inema-vaga
+      VAGA_CMD: /usr/local/bin/inema-vaga
+      # navegadores da própria imagem, em x86 e ARM
+      HYPERFRAMES_BROWSER_PATH: /usr/local/bin/chrome-headless-shell
+      HEYGEN_CHROME: /usr/local/bin/navegador-janela
+      # chaves desta instalação
+      HEYGEN_ENV_PATH: ${INEMA_HOME_CAIXA:-/home/inema}/.config/inema/.env
+      GROQ_ENV_PATH: ${INEMA_HOME_CAIXA:-/home/inema}/.config/inema/.env
+    volumes:
+      # entrega pelo bot desta caixa: o original depende de um bot privado
+      - ./enviar-bot.mjs:${INEMA_HOME_CAIXA:-/home/inema}/projetos/rtex/bin/enviar_bot_v3.mjs:ro
+      - ./enviar-bot.mjs:${INEMA_HOME_CAIXA:-/home/inema}/projetos/r7ex/bin/enviar_bot_v3.mjs:ro
+      - ./enviar-bot.mjs:${INEMA_HOME_CAIXA:-/home/inema}/projetos/refazvideo/ferramentas/enviar_bot_v3.mjs:ro
+      # cópias sem caminho fixo de navegador e de Playwright (geradas pelo ajustar-motores.py)
+      - ./gerado/produce_blocks.py:${INEMA_HOME_CAIXA:-/home/inema}/projetos/explicavideos/engine/produce_blocks.py:ro
+      - ./gerado/check_layouts.py:${INEMA_HOME_CAIXA:-/home/inema}/projetos/explicavideos/engine/check_layouts.py:ro
+      - ./gerado/telas-render.mjs:${INEMA_HOME_CAIXA:-/home/inema}/projetos/refazvideo/ferramentas/telas_pt/render.mjs:ro

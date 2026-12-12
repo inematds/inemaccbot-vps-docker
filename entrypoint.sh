@@ -78,6 +78,12 @@ if [ ! -f dist/index.js ] || [ -n "$fonte" ]; then
   npm run build
 fi
 
+# 4b. Efeitos do explicavideo: a biblioteca-sons não é pública. Sem ela, os efeitos são sintetizados aqui (a trilha
+#     vem do cardshorts). Quem já tem a biblioteca não muda.
+if ! ls "$P"/biblioteca-sons/sfx/*.wav >/dev/null 2>&1; then
+  mkdir -p "$P/biblioteca-sons/sfx"; inema-efeitos "$P/biblioteca-sons/sfx" && echo "[inema-motores] efeitos sonoros gerados"
+fi
+
 # 5. Timers: o supercronic sempre sobe; o inema-timer decide o que roda (MOTORES_TIMERS).
 echo "[inema-motores] timers ligados: '${MOTORES_TIMERS:-}' (vazio = nenhum)"
 supercronic -quiet /etc/inema-motores/crontab >"$BOT/state/supercronic.log" 2>&1 &

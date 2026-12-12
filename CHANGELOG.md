@@ -3,6 +3,22 @@
 Versionamento `X.XX.YY` (patch incrementa o `YY`; minor incrementa o `XX` e carrega o `YY`; só major zera).
 A versão fica em `VERSION`.
 
+## 1.2.5 — 12/12/2026
+Correções de **instalação nova** (`preparar-clone.sh nova`), vindas da revisão do `inemaccbot-vps`:
+- O container de uma instalação nova não iniciava: faltava no host o arquivo-alvo de uma montagem dentro de `~/.claude/skills`.
+- `compose.nova.yaml`, ligado pela linha `COMPOSE_FILE` do `.env`: fila de render (`inema-vaga`), navegador da imagem em
+  x86 e ARM, chaves em `~/.config/inema/.env`, entrega pelo bot da própria caixa (`enviar-bot.mjs`) e cópias de três
+  arquivos dos motores sem caminho fixo (`ajustar-motores.py`). `atualizar` liga a linha em caixa nova feita antes desta versão.
+- `cardshorts` (trilha) entra nos clones; os efeitos sonoros são gerados na partida quando falta a `biblioteca-sons`.
+- `transcrever-vps.py` guarda o áudio dentro da pasta de saída, e não na de cima (dois pedidos podiam se misturar).
+- `ocupado.sh`: diz se há trabalho em andamento antes de recriar a caixa.
+
+**Testado** (arm64, pasta de rascunho, uma peça por vez dentro da imagem): preparo do zero, build, partida do container, fila, navegadores,
+efeitos, build do bot, render HyperFrames e ensaio da entrega. **Não testado:** a caixa inteira no ar (`docker compose up`), x86 e logins reais.
+
+**Caixas que já rodam pelo `sincronizar.sh`:** não usam o `compose.nova.yaml`. No próximo build mudam só a imagem (scipy e
+quatro comandos a mais) e o `inema-codex-ia`, que troca `arquivo_chaves` e `codex_home` apenas quando o caminho não existe.
+
 ## 1.2.4 — 07/12/2026
 - **Instalação nova:** o `.env` do bot gerado pelo `preparar-clone.sh nova` segue o mesmo home de dentro da caixa
   (`INEMA_HOME_CAIXA`); antes ficava em `/home/inema` mesmo quando a caixa usava outro home. Testado numa pasta de

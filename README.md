@@ -61,6 +61,8 @@ específicos da Spark ficam fora desse procedimento. Para as rotinas que depende
 deles, o diagnóstico e o preparo indicam o que está presente. O agregador
 `radar-viral` precisa ser fornecido separadamente para executar sua rotina de entrega.
 
+O `nova` também liga o `compose.nova.yaml` (linha `COMPOSE_FILE` do `.env`). Ele dá à caixa o que os motores esperam e não vem nos repos públicos: a fila de um render por vez, o navegador da própria imagem e a entrega do vídeo pelo bot desta caixa. Os efeitos sonoros são gerados na primeira partida. Caixa abastecida pelo `sincronizar.sh` não usa esse arquivo.
+
 ### Atualizar uma caixa que já é um clone
 
 ```bash
@@ -69,9 +71,11 @@ git pull --ff-only
 git -C ../inemaccbot pull --ff-only
 ./preparar-clone.sh atualizar
 docker compose config --quiet
-docker compose up -d --build
+./ocupado.sh && docker compose up -d --build
 ./diagnostico.sh
 ```
+
+O `./ocupado.sh` avisa se há vídeo, rotina ou envio em andamento. Recriar a caixa nessa hora perde o vídeo: espere o aviso `livre`.
 
 Use `./preparar-clone.sh atualizar --motores` se também quiser buscar atualizações
 dos motores que são clones Git. Os arquivos `.env`, logins, volumes e filas

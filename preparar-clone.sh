@@ -57,7 +57,7 @@ else
 fi
 
 repos=(promoavatar explicavideos refazvideo rtex r7ex eventosextremospub finviral saudeviral
-       advviral futviral contaviral inema-design yt-pubx yt-pub-x3)
+       advviral futviral contaviral inema-design yt-pubx yt-pub-x3 cardshorts)
 for repo in "${repos[@]}"; do
     destino="$projetos/$repo"
     if [[ -d "$destino" ]]; then
@@ -86,6 +86,7 @@ for arquivo in baixar_v1.py transcrever_v1.py; do
     [[ -e "$projetos/inemavox/$arquivo" ]] || : > "$projetos/inemavox/$arquivo"
 done
 python3 "$pasta/catalogos-vps.py"
+python3 "$pasta/ajustar-motores.py"
 
 # Home fixo no código dos motores (ex.: /home/<alguém>/projetos escrito num script): a caixa
 # precisa usar esse mesmo home por dentro (INEMA_HOME_CAIXA), senão o motor procura arquivo que não existe.
@@ -106,17 +107,29 @@ if [[ "$modo" == nova ]]; then
     if [[ ! -e "$modelos" && ! -L "$modelos" ]]; then
         cp "$pasta/modelos.env.exemplo" "$modelos"
     fi
+    [[ -e "$home_caixa/.config/inema/.env" ]] || : > "$home_caixa/.config/inema/.env"   # chaves desta caixa
     {
         cat "$pasta/env.exemplo"
         fixo="$(home_fixo "$projetos")"
         printf "\nINEMA_INSTANCIA=%s\nINEMA_HOME_HOST='%s'\nINEMA_HOME_CAIXA=%s\nINEMA_UID=%s\nINEMA_GID=%s\n" \
             "$nome" "$home_caixa" "${fixo:-/home/inema}" "$(id -u)" "$(id -g)"
         printf 'INEMA_PORTA_VIDEOS=%s\nINEMA_PORTA_X3=%s\n' "$videos" "$painel"
+        printf 'COMPOSE_FILE=compose.yaml:compose.nova.yaml\n'
     } > "$pasta/.env"
     # Os caminhos do bot seguem o home de dentro da caixa (o mesmo INEMA_HOME_CAIXA gravado acima).
     sed -e 's|^PUBLICO_URLS=.*|PUBLICO_URLS=|' -e "s|/home/inema/|${fixo:-/home/inema}/|g" \
         "$pasta/env.bot.exemplo" > "$bot/.env"
+elif ! grep -q '^COMPOSE_FILE=' "$pasta/.env" && [[ ! -x "$projetos/wifi/scripts/gpu-fila" ]]; then
+    # caixa nova feita antes da 1.2.5: sem os scripts próprios, o render e a entrega falhavam
+    printf '\nCOMPOSE_FILE=compose.yaml:compose.nova.yaml\n' >> "$pasta/.env"
+    echo 'Ligado o compose.nova.yaml no .env: fila, navegador e entrega desta caixa.'
 fi
+
+# Alvo do gen-imagem-codex.py na skill do reel. A pasta de skills entra somente leitura na caixa: sem o arquivo no host,
+# o Docker não consegue criar o ponto de montagem e o container nem inicia.
+home_host="$(sed -n "s/^INEMA_HOME_HOST=//p" "$pasta/.env" | tail -1 | tr -d "'\"")"
+alvo="$home_host/.claude/skills/reel-edita-inema/scripts/gen-imagem.py"
+if [[ -n "$home_host" && ! -e "$alvo" ]]; then mkdir -p "$(dirname "$alvo")" && : > "$alvo"; fi
 
 if [[ ! -f "$projetos/radar-viral/radar.py" ]]; then
     echo 'Opcional pendente: o projeto radar-viral precisa ser fornecido à parte para a rotina de entrega.'

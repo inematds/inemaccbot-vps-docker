@@ -47,7 +47,7 @@ def main():
     ap.add_argument('--words', action='store_true')
     a, _resto = ap.parse_known_args()
     out = Path(a.outdir); out.mkdir(parents=True, exist_ok=True)
-    work = out.parent / 'dub_work'
+    work = out / 'dub_work'   # dentro da saída: na pasta de cima, um pedido pegava o áudio de outro
     src, titulo = fonte(a.entrada, work)
     work.mkdir(parents=True, exist_ok=True)
     audio = work / 'audio-16k.mp3'

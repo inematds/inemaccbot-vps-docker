@@ -61,6 +61,8 @@ scripts are outside this procedure. For the routines that depend on
 them, the diagnostic and the setup show what is present. The `radar-viral`
 aggregator must be provided separately to run its delivery routine.
 
+`nova` also enables `compose.nova.yaml` through the `COMPOSE_FILE` line in `.env`. It gives the box what the engines expect from it and what the public repos don't include: a queue that runs one render at a time, the browser built into the image, and video delivery through this box's bot. Sound effects are generated on first startup. A box set up with `sincronizar.sh` doesn't use this file.
+
 ### Update a box that is already a clone
 
 ```bash
@@ -69,9 +71,11 @@ git pull --ff-only
 git -C ../inemaccbot pull --ff-only
 ./preparar-clone.sh atualizar
 docker compose config --quiet
-docker compose up -d --build
+./ocupado.sh && docker compose up -d --build
 ./diagnostico.sh
 ```
+
+`./ocupado.sh` tells you if a video is being processed or if a routine or delivery is in progress. If you recreate the box while it's busy, you'll lose the video. Wait for the `livre` notice.
 
 Use `./preparar-clone.sh atualizar --motores` if you also want to fetch updates
 for the engines that are Git clones. Existing `.env` files, logins, volumes and queues
