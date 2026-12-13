@@ -3,6 +3,10 @@
 Versionamento `X.XX.YY` (patch incrementa o `YY`; minor incrementa o `XX` e carrega o `YY`; só major zera).
 A versão fica em `VERSION`.
 
+## 1.2.6 — 13/12/2026
+- A skill `reel-edita-inema` (motor do reel que o promoavatar usa) vem no pacote, em `skills/`. O `preparar-clone.sh` a instala
+  em `~/.claude/skills` quando ela falta; cópia existente não é alterada. O comando `reel:` continua fora do catálogo da VPS.
+
 ## 1.2.5 — 12/12/2026
 Correções de **instalação nova** (`preparar-clone.sh nova`), vindas da revisão do `inemaccbot-vps`:
 - O container de uma instalação nova não iniciava: faltava no host o arquivo-alvo de uma montagem dentro de `~/.claude/skills`.

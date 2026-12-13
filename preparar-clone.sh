@@ -128,7 +128,12 @@ fi
 # Alvo do gen-imagem-codex.py na skill do reel. A pasta de skills entra somente leitura na caixa: sem o arquivo no host,
 # o Docker não consegue criar o ponto de montagem e o container nem inicia.
 home_host="$(sed -n "s/^INEMA_HOME_HOST=//p" "$pasta/.env" | tail -1 | tr -d "'\"")"
-alvo="$home_host/.claude/skills/reel-edita-inema/scripts/gen-imagem.py"
+skill="$home_host/.claude/skills/reel-edita-inema"
+# A skill vem neste pacote (skills/): instala só quando falta, nunca por cima de uma cópia existente.
+if [[ -n "$home_host" && ! -e "$skill/SKILL.md" ]]; then
+    mkdir -p "$skill" && cp -R "$pasta/skills/reel-edita-inema/." "$skill/"
+fi
+alvo="$skill/scripts/gen-imagem.py"
 if [[ -n "$home_host" && ! -e "$alvo" ]]; then mkdir -p "$(dirname "$alvo")" && : > "$alvo"; fi
 
 if [[ ! -f "$projetos/radar-viral/radar.py" ]]; then

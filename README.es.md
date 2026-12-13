@@ -140,7 +140,7 @@ Guías de cada uno: `https://inematds.github.io/<repo>/guia/`.
 | inemaccbot | proceso principal (`node dist/index.js`) | `MOTOR_PADRAO=codex` (runner `codex exec`) |
 | promoavatar, rtex, r7ex, explicavideo | flujos del bot (`/promoavatar`, `/rtex`, `/r7ex`, `/explicavideo`) | fases de agente con el motor del bot; `rtex/producao/ia.yaml` y `r7ex/producao/ia.yaml` convertidos; críticos de explicavideos con `CRITICO_MOTOR=codex` |
 | producción de rtex y r7ex | timers `rtex-producao` y `r7ex-producao` (grupo `producao`, cada 5 min) | sin ese grupo en `MOTORES_TIMERS`, `/rtex` y `/r7ex` se detienen en la fase `producao`. La producción termina en `na_fila`; la cola del canal no se ejecuta en el contenedor |
-| imágenes | `gen-imagem.py` de promoavatar y de la skill `reel-edita-inema` reemplazado por `gen-imagem-codex.py` (bind-mount) | Codex `image_gen` (suscripción); explicavideos, rtex y r7ex ya usan Codex |
+| imágenes | `gen-imagem.py` de promoavatar y de la skill `reel-edita-inema` reemplazado por `gen-imagem-codex.py` (bind-mount) | Codex `image_gen` (suscripción); explicavideos, rtex y r7ex ya usan Codex. La skill viene en `skills/` y `preparar-clone.sh` la instala cuando falta. |
 | refazvideo | skill nueva del bot (`/refazvideo … \| avatar=sim`, regla propuesta: necesita el OK de Nei) | agente Codex siguiendo `refazvideo/AGENTS.md`; sin `avatar=sim` se detiene en la puerta de HeyGen |
 | eventosextremos | timers `clima*` (supercronic) | `eventosextremospub/auto/ia.yaml` convertido |
 | radar-viral | timer `radar-viral` + los 5 nichos (fin, fut, conta, saúde, adv) | `*/auto/ia.yaml` convertidos |
