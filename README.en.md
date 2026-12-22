@@ -13,7 +13,7 @@ Nei's request (12/02/2026): run **inemaccbot** with **promoavatar**, **explicavi
 Codex for everything**. On 12/07/2026 **r7ex** was added, and the box default became **avatar via
 HeyGen subscription credits** and **images via Codex `image_gen`**. In 1.1.0 (12/07/2026) the box
 gained the **`CAIXA_MOTOR=claude|codex`** switch: a single repo, with the "brain" chosen per box
-(see [Box engine](#motor-da-caixa-claude-ou-codex)).
+(see [Box engine](#box-engine-claude-or-codex)).
 
 📖 Beginner's guide ("Factory in a box", PT/EN/ES): https://inematds.github.io/inemaccbot-vps-docker/guia/
 
@@ -209,7 +209,7 @@ apply it with `docker compose up -d`.
 | Narration | `VOZ_ATIVA=1` and `VOZ_MOTORES=edge` (or the chosen engine). ElevenLabs and Fish need the corresponding key. |
 | Kokoro | If you want the pre-downloaded local model (~340 MB), use `KOKORO_PREINSTALADO=1` before `docker compose up -d --build`. If you'd rather download it later, run `docker compose exec -T motores inema-kokoro` and the files go into the state volume. To use the voice, turn on `VOZ_ATIVA` and select `kokoro`. |
 | Image and voice | `HEYGEN_VIA=imagem`, `VOZ_ATIVA=1`, `AVATAR_IMAGEM_VOZ=edge` (or `kokoro`) and `AVATAR_IMAGEM` pointing to an image accessible inside the box. |
-| HeyGen avatar | Choose Studio, prepaid API or subscription credits. See [how to choose avatar and voice](#heygen-estúdio-api-ou-assinatura). |
+| HeyGen avatar | Choose Studio, prepaid API or subscription credits. See [how to choose avatar and voice](#heygen-studio-api-or-subscription). |
 | Groq transcription | `WHISPER_GROQ=1` and an authorized Groq key in the private configuration. |
 | x3 in simulation and dashboard | `X3=1`, `X3_PUBLICAR=0`, dashboard password and network. Remote access via Tailscale is configured on the host. |
 | Schedules and real publishing | Leave them empty/off until you identify the destination, authenticate the channels and decide which routines should run. |
@@ -379,7 +379,7 @@ Reference: [Official CLI authentication](https://github.com/heygen-com/heygen-cl
    `inemaccbot-vps-docker` folder: `docker compose run --rm --no-deps --entrypoint env motores -u HEYGEN_API_KEY heygen auth login --device`,
    then the same with `heygen auth status`; the avatar and voice IDs in `.env` and `docker compose up -d`. The CLI only
    exists inside the image.
-   Step by step in [Sign in with the subscription](#entrar-pela-assinatura-créditos-do-plano).
+   Step by step in [Sign in with the subscription](#sign-in-with-the-subscription-plan-credits).
 5. 🧠 **Pair**: check `ALLOWED_CHAT_IDS` in the bot's `.env` and test `/ping` in the authorized chat.
 6. 🧠 **Enable schedules**: when you're going to use a routine, set its group in `MOTORES_TIMERS`
    in the Docker `.env` and apply with `docker compose up -d`. `/rtex` and `/r7ex` need the
@@ -391,7 +391,7 @@ Reference: [Official CLI authentication](https://github.com/heygen-com/heygen-cl
 8. 🧠 **Monitor**: `docker compose logs -f`, `state/timers/*.log`, `docker stats inema-motores`.
 9. 🧠 **Enable the yt-pub-x3 dashboard** (once): password, networks and machine name in this folder's `.env`,
    logins folder on the host, `docker compose up -d --build` and `tailscale serve --bg --tcp 8090 tcp://localhost:8090`.
-   Step by step in [yt-pub-x3 in the container](#yt-pub-x3-no-container-painel-canais-e-login).
+   Step by step in [yt-pub-x3 in the container](#yt-pub-x3-in-the-container-dashboard-channels-and-login).
 10. 🧠 **Open the dashboard from outside**: `http://<nome-curto-da-vps>:8090` on a device on the same tailnet, user `x3`.
 11. 🧠 **Set up a channel**: `canais/<canal>.yaml` + OAuth client `.env` + authenticate via the dashboard
     (the browser is yours; the VPS doesn't need a screen) + `login testar` + `ativo: true`.

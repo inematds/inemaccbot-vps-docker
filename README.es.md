@@ -13,7 +13,7 @@ Pedido de Nei (02/12/2026): ejecutar el **inemaccbot** con **promoavatar**, **ex
 Codex para todo**. El 07/12/2026 entró el **r7ex**, y el estándar de la caja pasó a ser **avatar con los
 créditos de la suscripción HeyGen** e **imágenes con Codex `image_gen`**. En la 1.1.0 (07/12/2026) la caja
 ganó la clave **`CAIXA_MOTOR=claude|codex`**: un solo repo, con el "cerebro" elegido por caja
-(ver [Motor de la caja](#motor-da-caixa-claude-ou-codex)).
+(ver [Motor de la caja](#motor-de-la-caja-claude-o-codex)).
 
 📖 Guía para principiantes ("Fábrica en una caja", PT/EN/ES): https://inematds.github.io/inemaccbot-vps-docker/guia/
 
@@ -209,7 +209,7 @@ aplica con `docker compose up -d`.
 | Narración | `VOZ_ATIVA=1` y `VOZ_MOTORES=edge` (o el motor elegido). ElevenLabs y Fish necesitan la clave correspondiente. |
 | Kokoro | Si quieres el modelo local predescargado (~340 MB), usa `KOKORO_PREINSTALADO=1` antes de `docker compose up -d --build`. Si prefieres descargarlo después, ejecuta `docker compose exec -T motores inema-kokoro` y los archivos quedan en el volumen de estado. Para usar la voz, activa `VOZ_ATIVA` y selecciona `kokoro`. |
 | Imagen y voz | `HEYGEN_VIA=imagem`, `VOZ_ATIVA=1`, `AVATAR_IMAGEM_VOZ=edge` (o `kokoro`) y `AVATAR_IMAGEM` apuntando a una imagen accesible dentro de la caja. |
-| Avatar HeyGen | Elige Estudio, API prepago o créditos de la suscripción. Consulta [cómo elegir avatar y voz](#heygen-estúdio-api-ou-assinatura). |
+| Avatar HeyGen | Elige Estudio, API prepago o créditos de la suscripción. Consulta [cómo elegir avatar y voz](#heygen-estudio-api-o-suscripción). |
 | Transcripción Groq | `WHISPER_GROQ=1` y clave Groq autorizada en la configuración privada. |
 | x3 en simulación y panel | `X3=1`, `X3_PUBLICAR=0`, contraseña y red del panel. El acceso remoto por Tailscale se configura en el host. |
 | Horarios y publicación real | Déjalos vacíos/desactivados hasta identificar el destino, autenticar los canales y decidir qué rutinas deben ejecutarse. |
@@ -379,7 +379,7 @@ Referencia: [Autenticación de la CLI oficial](https://github.com/heygen-com/hey
    `inemaccbot-vps-docker`: `docker compose run --rm --no-deps --entrypoint env motores -u HEYGEN_API_KEY heygen auth login --device`,
    después lo mismo con `heygen auth status`; los IDs de avatar y voz en el `.env` y `docker compose up -d`. La CLI solo
    existe dentro de la imagen.
-   Paso a paso en [Entrar con la suscripción](#entrar-pela-assinatura-créditos-do-plano).
+   Paso a paso en [Entrar con la suscripción](#entrar-con-la-suscripción-créditos-del-plan).
 5. 🧠 **Emparejar**: comprueba `ALLOWED_CHAT_IDS` en el `.env` del bot y prueba `/ping` en el chat autorizado.
 6. 🧠 **Activar horarios**: cuando vayas a usar una rutina, configura su grupo en `MOTORES_TIMERS`
    en el `.env` de Docker y aplica con `docker compose up -d`. `/rtex` y `/r7ex` necesitan el grupo
@@ -391,7 +391,7 @@ Referencia: [Autenticación de la CLI oficial](https://github.com/heygen-com/hey
 8. 🧠 **Seguimiento**: `docker compose logs -f`, `state/timers/*.log`, `docker stats inema-motores`.
 9. 🧠 **Habilitar el panel de yt-pub-x3** (una vez): contraseña, redes y nombre de la máquina en el `.env` de esta carpeta,
    carpeta de logins en el host, `docker compose up -d --build` y `tailscale serve --bg --tcp 8090 tcp://localhost:8090`.
-   Paso a paso en [yt-pub-x3 en el contenedor](#yt-pub-x3-no-container-painel-canais-e-login).
+   Paso a paso en [yt-pub-x3 en el contenedor](#yt-pub-x3-en-el-contenedor-panel-canales-y-login).
 10. 🧠 **Abrir el panel desde fuera**: `http://<nome-curto-da-vps>:8090` en un dispositivo de la misma tailnet, usuario `x3`.
 11. 🧠 **Configurar un canal**: `canais/<canal>.yaml` + `.env` del cliente OAuth + autenticar desde el panel
     (el navegador es el tuyo; la VPS no necesita pantalla) + `login testar` + `ativo: true`.
