@@ -360,6 +360,28 @@ usa la de créditos (`AVATAR_ROTA_PADRAO=creditos`).
 
 Referencia: [Autenticación de la CLI oficial](https://github.com/heygen-com/heygen-cli#authenticate)
 
+## Qué incluye el kit
+
+Este kit te ayuda a armar en tu servidor una caja Docker con el bot y los robots de video, usando tu suscripción de Claude o Codex, incluso con tu computadora apagada. Para eso, recibes lo siguiente:
+
+**Las piezas principales**
+
+- **[Prompt de instalación (en portugués)](PROMPT-INSTALACAO.md)**: guía a tu IA para que te muestre el plan, espere tu aprobación, instale o actualice la caja y pruebe una sola etapa de IA de cada robot.
+- **[Preparador de la caja](preparar-clone.sh)**: descarga el bot y los motores públicos y genera la configuración a partir de plantillas, sin encender la caja.
+- **[Receta de la caja](Dockerfile)**: instala en la caja las herramientas que usan los robots, como el navegador, el editor de video, las voces, Codex y Claude.
+- **[Configuración de Docker Compose](compose.yaml)**: reúne los componentes, las carpetas, los accesos y los ajustes, configura los límites de memoria y CPU del servidor y permite encender la caja con compose.yaml, que se complementa con compose.nova.yaml en instalaciones nuevas.
+- **[Selector de Claude o Codex](codex-ia.py)**: hace que los robots usen la IA que elegiste para escribir y revisar textos, mientras las imágenes siguen saliendo de Codex.
+- **[Avatar con o sin HeyGen](heygen-api.mjs)**: pide el video a HeyGen mediante la suscripción, la API o el navegador, o usa una imagen fija con narración.
+- **[Voz y transcripción sin tarjeta gráfica](voz.py)**: convierte texto en voz y transcribe lo que se dice con marcas de tiempo. Groq, ElevenLabs y Fish requieren sus propias claves.
+- **[Imágenes con Codex](gen-imagem-codex.py)**: genera la imagen con tu suscripción de Codex y la recorta al tamaño exacto que pidió el robot.
+- **[Horarios de los robots](crontab)**: guarda los horarios del clima, del radar viral y de la producción de reels. Los horarios quedan apagados hasta que enciendas un grupo.
+
+**Lo que viene con el kit**
+
+- **[Verificación de la caja](diagnostico.sh)**: muestra qué está instalado, qué está encendido y qué falta, sin mostrar contraseñas. Otro comando te avisa si hay un video en producción.
+- **[Entrega por Telegram](enviar-bot.mjs)**: envía el archivo listo por tu bot. Si el video es grande, envía una copia más liviana. Si esa copia tampoco cabe, solo te avisa dónde encontrarlo.
+- **[Skill del reel de tres franjas](skills/reel-edita-inema)**: enseña a la IA a montar un reel vertical en tres franjas, con un gancho arriba, el avatar en el centro y la explicación abajo.
+
 ## El proceso, de principio a fin
 
 1. 🧠 **Diagnosticar y sincronizar**: en la VPS, ejecuta `./diagnostico.sh` si el código ya está

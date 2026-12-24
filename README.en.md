@@ -360,6 +360,28 @@ uses the credits route (`AVATAR_ROTA_PADRAO=creditos`).
 
 Reference: [Official CLI authentication](https://github.com/heygen-com/heygen-cli#authenticate)
 
+## What’s in the kit
+
+This kit helps you set up a Docker box on your server with inemaccbot and the video robots. It uses your Claude or Codex subscription and runs even when your computer is off. Here’s what you get:
+
+**The main components**
+
+- **[Setup prompt (in Portuguese)](PROMPT-INSTALACAO.md)**: guides your AI to show you the plan, wait for your go-ahead, install or update the box, and test one AI step in each robot.
+- **[Box setup script](preparar-clone.sh)**: downloads the bot and the publicly available engines and creates configuration files from templates without starting the box.
+- **[Box build recipe](Dockerfile)**: installs the tools the robots use inside the box, including the browser, video editor, voice tools, Codex, and Claude Code.
+- **[Docker Compose configuration](compose.yaml)**: brings the components together, configures folders and credentials, sets server memory and CPU limits, and lets you start the box using compose.yaml, with compose.nova.yaml providing additional settings for a fresh install.
+- **[Claude or Codex switch](codex-ia.py)**: routes the robots' writing and review steps through the AI you choose and keeps image generation on Codex.
+- **[Avatar with or without HeyGen](heygen-api.mjs)**: requests the video from HeyGen through a subscription, the API, or the browser, or uses a still image with narration.
+- **[Voice and transcription without a GPU](voz.py)**: converts text to speech and transcribes speech with timestamps. Groq, ElevenLabs, and Fish each require their own API key.
+- **[Images from Codex](gen-imagem-codex.py)**: generates images through your Codex subscription and crops them to the exact dimensions each robot requests.
+- **[Robot schedules](crontab)**: stores the schedules for weather videos, viral radar, and reel production. The schedules stay off until you turn on a group.
+
+**What else is included**
+
+- **[Box status check](diagnostico.sh)**: shows what's installed, running, or missing without revealing passwords. A separate command tells you if a video is in progress.
+- **[Telegram delivery](enviar-bot.mjs)**: sends the finished file through your bot. For a large video, it sends a smaller copy or tells you where to find the file if the copy still exceeds the upload limit.
+- **[Stacked reel skill](skills/reel-edita-inema)**: teaches the AI to build a vertical reel in three sections, with the hook at the top, the avatar in the middle, and the explanation at the bottom.
+
 ## The process, start to finish
 
 1. 🧠 **Diagnose and sync**: on the VPS, run `./diagnostico.sh` if the code is already

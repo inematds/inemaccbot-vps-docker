@@ -418,7 +418,7 @@
 <main>
 
 <section id="resumo"><div class="wrap"><div class="col">
-  <p class="kicker">In one sentence</p>
+  <p class="kicker">What this kit is for</p>
   <p class="frase"><strong>You create a Docker on a VPS with inemaccbot and the 7 video systems already installed (promoavatar, explicavideos, refazvideo, rtex, r7ex, viral radar and extreme events), and everything thinks through the Claude or Codex from your subscription, as you choose, even with your computer turned off.</strong></p>
   <p class="kicker-s">What Docker is</p>
   <p>Docker is a sealed box that carries the program and everything it needs (versions, libraries, tools). The box runs the same on any machine: you don't install piece by piece, you start it with one command and, if something goes wrong, you delete it and bring it up again, without dirtying the server. It's like a shipping container: the port doesn't need to know what's inside.</p>
@@ -776,6 +776,36 @@
       <p class="mut">Three videos came out complete on the server, one per voice: the short reel, the promo reel and the explainer video. The final assembly of each full video took 20 to 25 minutes on the processor. The weather, the remade video and the viral radar were not included: all three start by downloading from YouTube, which blocks the server.</p>
     </div>
   </div>
+</div></section>
+
+<section id="kit"><div class="wrap">
+<p class="kicker">What’s in the kit</p>
+<h2>Everything you get, in one list</h2>
+<p class="sub">This kit helps you set up a Docker box on your server with inemaccbot and the video robots. It uses your Claude or Codex subscription and runs even when your computer is off. You get everything in the list below. Everything lives in a single folder on your server. You cover the cost of renting the server, subscriptions, and any optional services.</p>
+<div class="duas">
+<div class="bloco">
+<h3>The main components</h3>
+<ul class="lista sim">
+<li><div><strong>Setup prompt (in Portuguese)</strong><span>guides your AI to show you the plan, wait for your go-ahead, install or update the box, and test one AI step in each robot.</span></div></li>
+<li><div><strong>Box setup script</strong><span>downloads the bot and the publicly available engines and creates configuration files from templates without starting the box.</span></div></li>
+<li><div><strong>Box build recipe</strong><span>installs the tools the robots use inside the box, including the browser, video editor, voice tools, Codex, and Claude Code.</span></div></li>
+<li><div><strong>Docker Compose configuration</strong><span>brings the components together, configures folders and credentials, sets server memory and CPU limits, and lets you start the box using compose.yaml, with compose.nova.yaml providing additional settings for a fresh install.</span></div></li>
+<li><div><strong>Claude or Codex switch</strong><span>routes the robots' writing and review steps through the AI you choose and keeps image generation on Codex.</span></div></li>
+<li><div><strong>Avatar with or without HeyGen</strong><span>requests the video from HeyGen through a subscription, the API, or the browser, or uses a still image with narration.</span></div></li>
+<li><div><strong>Voice and transcription without a GPU</strong><span>converts text to speech and transcribes speech with timestamps. Groq, ElevenLabs, and Fish each require their own API key.</span></div></li>
+<li><div><strong>Images from Codex</strong><span>generates images through your Codex subscription and crops them to the exact dimensions each robot requests.</span></div></li>
+<li><div><strong>Robot schedules</strong><span>stores the schedules for weather videos, viral radar, and reel production. The schedules stay off until you turn on a group.</span></div></li>
+</ul>
+</div>
+<div class="bloco">
+<h3>What else is included</h3>
+<ul class="lista sim">
+<li><div><strong>Box status check</strong><span>shows what's installed, running, or missing without revealing passwords. A separate command tells you if a video is in progress.</span></div></li>
+<li><div><strong>Telegram delivery</strong><span>sends the finished file through your bot. For a large video, it sends a smaller copy or tells you where to find the file if the copy still exceeds the upload limit.</span></div></li>
+<li><div><strong>Stacked reel skill</strong><span>teaches the AI to build a vertical reel in three sections, with the hook at the top, the avatar in the middle, and the explanation at the bottom.</span></div></li>
+</ul>
+</div>
+</div>
 </div></section>
 
 <section id="comecar"><div class="wrap"><div class="col">

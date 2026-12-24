@@ -360,6 +360,28 @@ usa a de créditos (`AVATAR_ROTA_PADRAO=creditos`).
 
 Referência: [Autenticação da CLI oficial](https://github.com/heygen-com/heygen-cli#authenticate)
 
+## O que vem no kit
+
+Este kit serve para montar no seu servidor uma caixa Docker com o bot e os robôs de vídeo, usando a sua assinatura do Claude ou do Codex, sem depender do seu computador ligado. Para isso, você recebe:
+
+**As peças principais**
+
+- **[Prompt de instalação](PROMPT-INSTALACAO.md)**: orienta a sua IA a mostrar o plano, esperar seu OK, instalar ou atualizar a caixa e testar uma etapa de IA de cada robô.
+- **[Preparador da caixa](preparar-clone.sh)**: baixa o bot e os motores públicos e cria as configurações a partir de modelos prontos, sem ligar a caixa.
+- **[Receita da caixa](Dockerfile)**: instala na caixa as ferramentas que os robôs usam: navegador, editor de vídeo, vozes, Codex e Claude.
+- **[Configuração Docker Compose](compose.yaml)**: reúne pastas, logins e ajustes, limita memória e processador e liga a caixa; tem complemento para instalação nova.
+- **[Chave Claude ou Codex](codex-ia.py)**: passa as etapas de texto e revisão dos robôs para a IA que você escolheu; a imagem fica no Codex.
+- **[Avatar, com ou sem HeyGen](heygen-api.mjs)**: pede o vídeo ao HeyGen por assinatura, API ou navegador, ou usa uma imagem parada com narração.
+- **[Voz e transcrição sem placa de vídeo](voz.py)**: transforma texto em voz e fala em texto com tempos; Groq, ElevenLabs e Fish pedem chave própria.
+- **[Imagens pelo Codex](gen-imagem-codex.py)**: gera a imagem pela assinatura do Codex e corta no tamanho exato que o robô pediu.
+- **[Agenda dos robôs](crontab)**: guarda os horários de clima, radar viral e produção de reels; nada roda até você ligar um grupo.
+
+**O que vem junto**
+
+- **[Conferência da caixa](diagnostico.sh)**: mostra o que está instalado, ligado ou faltando, sem exibir senhas; outro comando avisa se há vídeo em andamento.
+- **[Entrega no Telegram](enviar-bot.mjs)**: envia o arquivo pronto pelo seu bot; vídeo grande vai em cópia menor ou, se não couber, só o aviso de onde está.
+- **[Skill do reel empilhado](skills/reel-edita-inema)**: ensina a IA a montar um reel vertical em três faixas: chamada no topo, avatar no meio e explicação na base.
+
 ## O processo, do início ao fim
 
 1. 🧠 **Diagnosticar e sincronizar**: na VPS, rode `./diagnostico.sh` se o código já está
