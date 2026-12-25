@@ -656,6 +656,29 @@
   </div>
 </div></section>
 
+<section id="custos"><style>#custos .cu-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:24px}#custos .cu-c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;min-width:0}#custos .cu-c h3{margin:0 0 8px;font-size:1.05rem}#custos .cu-c p{margin:0;color:var(--mut)}#custos .cu-t{margin-top:24px;border:1px solid var(--line);border-radius:14px;overflow:hidden}#custos table{width:100%;min-width:0;border-collapse:collapse;margin:0}#custos th,#custos td{text-align:left;vertical-align:top;padding:12px 14px;border:0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}#custos tr:last-child td{border-bottom:0}#custos td:nth-child(n+3){color:var(--mut)}#custos .cu-n{margin-top:16px;color:var(--mut)}@media(max-width:640px){#custos tr:first-child{display:none}#custos tr{display:block;padding:12px 14px;border-bottom:1px solid var(--line)}#custos tr:last-child{border-bottom:0}#custos td{display:block;padding:2px 0;border:0}#custos td:first-child{font-weight:700}#custos td:nth-child(n+3)::before{content:attr(data-l) ': ';font-weight:600}}#custos code{display:inline-block;max-width:100%;overflow-wrap:anywhere}</style><div class="wrap">
+<p class="kicker">How much it costs</p>
+<h2>What’s free and what uses AI</h2>
+<p class="sub">The guide and the kit are free. You pay for the rented server and the Codex subscription (and Claude's, if you choose that engine). The avatar uses credits from your HeyGen plan. You're only charged per use if you turn on paid APIs. Check the prices on the official sites.</p>
+<div class="cu-g">
+<div class="cu-c"><h3>🧠 AI</h3><p>Installs with you, writes scripts, reviews, translates and creates images. It uses the limit of your Codex or Claude plan. The images always come from Codex.</p></div>
+<div class="cu-c"><h3>⚙️ Software, no AI</h3><p>Docker, the bot, the schedules and the video assembly run on the server without using AI. The local Kokoro voice is also free.</p></div>
+<div class="cu-c"><h3>🔌 External service</h3><p>HeyGen uses plan credits or API balance. Groq, ElevenLabs and Fish ask for a key and may charge. The Edge voice is free.</p></div>
+</div>
+<div class="cu-t"><table>
+<tr><th>Step</th><th>Who does it</th><th>What it uses</th><th>Where to change the model</th></tr>
+<tr><td data-l="Step">Install the box with the kit's ready-made prompt</td><td data-l="Who does it">🧠 your AI, with you</td><td data-l="What it uses">your plan's limit</td><td data-l="Where to change the model">the model of the open session</td></tr>
+<tr><td data-l="Step">Keep the bot and the schedules on</td><td data-l="Who does it">⚙️ Docker on the server</td><td data-l="What it uses">only the server rental</td><td data-l="Where to change the model">doesn't use a model</td></tr>
+<tr><td data-l="Step">Write and review scripts</td><td data-l="Who does it">🧠 Codex or Claude</td><td data-l="What it uses">your plan's limit</td><td data-l="Where to change the model"><code>CAIXA_MOTOR</code> chooses the AI; <code>INEMA_CODEX_EXECUTOR</code> or <code>INEMA_CLAUDE_EXECUTOR</code> sets the model</td></tr>
+<tr><td data-l="Step">Translate video text, when needed</td><td data-l="Who does it">🧠 Codex or Claude</td><td data-l="What it uses">your plan's limit</td><td data-l="Where to change the model"><code>INEMA_TRADUCAO_MODELO</code> or <code>INEMA_TRADUCAO_MODELO_CLAUDE</code></td></tr>
+<tr><td data-l="Step">Create the images</td><td data-l="Who does it">🧠 Codex</td><td data-l="What it uses">your plan's limit</td><td data-l="Where to change the model">the default model of the Codex logged in on the box</td></tr>
+<tr><td data-l="Step">Generate the talking avatar, if you want</td><td data-l="Who does it">🔌 HeyGen</td><td data-l="What it uses">plan credits or API balance</td><td data-l="Where to change the model"><code>HEYGEN_ENGINE</code>; the payment method is set in <code>HEYGEN_VIA</code></td></tr>
+<tr><td data-l="Step">Narrate without an avatar, if you want</td><td data-l="Who does it">🔌 Edge, ElevenLabs or Fish; ⚙️ Kokoro</td><td data-l="What it uses">free on Edge and Kokoro; the others may charge per use</td><td data-l="Where to change the model"><code>VOZ_MOTORES</code></td></tr>
+<tr><td data-l="Step">Transcribe the speech, if you turn on Groq</td><td data-l="Who does it">🔌 Groq</td><td data-l="What it uses">may charge per use</td><td data-l="Where to change the model"><code>WHISPER_GROQ_MODELO</code></td></tr>
+</table></div>
+<p class="cu-n">The box options are in <code>.env</code> and the script models in <code>modelos.env</code>; what weighs the most is video with an avatar and, on the Claude engine, the limit is the same as your other sessions.</p>
+</div></section>
+
 <section id="precisa"><div class="wrap">
   <p class="kicker">Before installing</p>
   <h2>What you need to have, and what the kit doesn't promise</h2>

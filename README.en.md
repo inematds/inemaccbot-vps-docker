@@ -360,6 +360,14 @@ uses the credits route (`AVATAR_ROTA_PADRAO=creditos`).
 
 Reference: [Official CLI authentication](https://github.com/heygen-com/heygen-cli#authenticate)
 
+## How much it costs
+
+The guide and the kit are free. You pay for the rented server and the Codex subscription (and Claude's, if you choose that engine). The avatar uses credits from your HeyGen plan. You're only charged per use if you turn on paid APIs. Check the prices on the official sites.
+
+- **🧠 AI:** Installs with you, writes scripts, reviews, translates and creates images. It uses the limit of your Codex or Claude plan. The images always come from Codex.
+- **⚙️ Software, no AI:** Docker, the bot, the schedules and the video assembly run on the server without using AI. The local Kokoro voice is also free.
+- **🔌 External service:** HeyGen uses plan credits or API balance. Groq, ElevenLabs and Fish ask for a key and may charge. The Edge voice is free.
+
 ## What’s in the kit
 
 This kit helps you set up a Docker box on your server with inemaccbot and the video robots. It uses your Claude or Codex subscription and runs even when your computer is off. Here’s what you get:

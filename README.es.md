@@ -360,6 +360,14 @@ usa la de créditos (`AVATAR_ROTA_PADRAO=creditos`).
 
 Referencia: [Autenticación de la CLI oficial](https://github.com/heygen-com/heygen-cli#authenticate)
 
+## Cuánto cuesta
+
+La guía y el kit son gratis. Tú pagas el servidor alquilado y la suscripción de Codex (y la de Claude, si eliges ese motor). El avatar gasta créditos de tu plan HeyGen. Solo hay cobro por uso si activas APIs de pago. Consulta los precios en los sitios oficiales.
+
+- **🧠 IA:** Instala contigo, escribe guiones, revisa, traduce y crea imágenes. Gasta el límite de tu plan Codex o Claude. Las imágenes salen siempre de Codex.
+- **⚙️ Programa, sin IA:** Docker, el bot, los horarios y el montaje de los videos corren en el servidor sin gastar IA. La voz local Kokoro también es gratis.
+- **🔌 Servicio externo:** HeyGen usa créditos del plan o saldo de la API. Groq, ElevenLabs y Fish piden clave y pueden cobrar. La voz Edge es gratis.
+
 ## Qué incluye el kit
 
 Este kit te ayuda a armar en tu servidor una caja Docker con el bot y los robots de video, usando tu suscripción de Claude o Codex, incluso con tu computadora apagada. Para eso, recibes lo siguiente:
